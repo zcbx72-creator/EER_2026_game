@@ -376,11 +376,14 @@ const DEFAULT_HASH='p6617iea7sr1xhl58z4yvk';
    注意：一定要有 databaseURL（需先建立 Realtime Database）
    ===================================================================== */
 const FIREBASE_CONFIG={
-  apiKey:"貼上你的 apiKey",
-  authDomain:"貼上你的 authDomain",
-  databaseURL:"貼上你的 databaseURL",
-  projectId:"貼上你的 projectId",
-  appId:"貼上你的 appId"
+  apiKey: "AIzaSyD55EarSSfhOhHzPsvPvbpoULd0uFXC1mw",
+  authDomain: "eer-2026.firebaseapp.com",
+  databaseURL: "https://eer-2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "eer-2026",
+  storageBucket: "eer-2026.firebasestorage.app",
+  messagingSenderId: "50581404582",
+  appId: "1:50581404582:web:e0c678a901ebc94fe52d67",
+  measurementId: "G-Y87H03807N"
 };
 
 /* ---------- Firebase Realtime Database adapter ----------
@@ -537,9 +540,9 @@ async function init(){
     S.samples.push(t-Date.now());if(S.samples.length>8)S.samples.shift();
     S.offset=Math.max(...S.samples);
   },()=>{});
-  db.collection('players').onSnapshot(q=>{S.players=q.docs.map(d=>({key:d.id,...d.data()}));S.loaded.players=1;requestRender()},e=>console.warn(e));
-  db.collection('g1p').onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});S.g1p=o;requestRender()},e=>console.warn(e));
-  db.collection('minir').onSnapshot(q=>{S.minir=q.docs.map(d=>({id:d.id,...d.data()}));requestRender()},e=>console.warn(e));
+  S.db.collection('players').onSnapshot(q=>{S.players=q.docs.map(d=>({key:d.id,...d.data()}));S.loaded.players=1;requestRender()},e=>console.warn(e));
+  S.db.collection('g1p').onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});S.g1p=o;requestRender()},e=>console.warn(e));
+  S.db.collection('minir').onSnapshot(q=>{S.minir=q.docs.map(d=>({id:d.id,...d.data()}));requestRender()},e=>console.warn(e));
   setTimeout(()=>{S.ready=true;requestRender()},6000);
   const poll=setInterval(()=>{if(S.loaded.meta&&S.loaded.players&&S.loaded.g1){clearInterval(poll);S.ready=true;requestRender()}},100);
   wire();
