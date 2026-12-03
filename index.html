@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>互動小遊戲平台</title>
+<style>
+:root{
+  --bg:#f6efe0;--bg2:#efe3c8;--card:#fffaf0;--ink:#2b2118;--muted:#7a6a55;--line:#dccfb4;
+  --accent:#c8501e;--accent2:#e9a23b;--accent-ink:#ffffff;--good:#2f8f4e;--bad:#c0392b;
+  --brick:#b5532f;--brick2:#8f3f22;--mortar:#e8d9b8;--shadow:0 6px 20px rgba(60,40,10,.15);
+  --ov-bg:#0f1220;--ov-ink:#f5efe0;--ov-card:#1e2336;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171f;--bg2:#1d2130;--card:#232838;--ink:#f2ead8;--muted:#a79e8a;--line:#343b52;
+    --accent:#ff7a3d;--accent2:#ffc15a;--accent-ink:#1a1209;--good:#4cc47a;--bad:#ff6b5b;
+    --brick:#c9633a;--brick2:#9c4727;--mortar:#2a2f42;--shadow:0 6px 24px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171f;--bg2:#1d2130;--card:#232838;--ink:#f2ead8;--muted:#a79e8a;--line:#343b52;
+  --accent:#ff7a3d;--accent2:#ffc15a;--accent-ink:#1a1209;--good:#4cc47a;--bad:#ff6b5b;
+  --brick:#c9633a;--brick2:#9c4727;--mortar:#2a2f42;--shadow:0 6px 24px rgba(0,0,0,.45);
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+  -webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+.hide{display:none !important}
+.view{display:none;min-height:100%;padding:16px;flex-direction:column;gap:12px}
+.view.on{display:flex}
+.center{align-items:center;justify-content:center}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+h1,h2,h3{margin:0}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
+input,select{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.good{background:var(--good);color:var(--accent-ink);border-color:transparent}
+.btn.danger{background:var(--bad);color:var(--accent-ink);border-color:transparent}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.big{width:100%;padding:14px;font-size:18px;margin-top:16px}
+.link{appearance:none;background:none;border:none;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer;padding:6px}
+.msg{min-height:22px;margin:10px 0 0;color:var(--bad);font-size:14px}
+.msg.ok{color:var(--good)}
+.spinner{width:42px;height:42px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:300;font-size:14px;max-width:90vw}
+
+/* login */
+.login{width:min(420px,100%)}
+.login .logo{font-size:54px;text-align:center}
+.login h1{text-align:center;font-size:26px;margin-bottom:4px}
+.login p{text-align:center;margin:4px 0}
+.foot{display:flex;justify-content:space-between;margin-top:14px}
+
+/* wait */
+.wait{width:min(440px,100%);text-align:center}
+.wait .big{font-size:60px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.wait h2{margin:8px 0}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--bg2);font-size:14px}
+
+/* player game */
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pname{font-size:18px;font-weight:700}
+.timer{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+.mycastle{text-align:center}
+.pbricks{font-size:64px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.cbar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:6px}
+.cbar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--brick2),var(--accent2));transition:width .3s}
+.lbl{font-size:14px}
+.targets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tg{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 6px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:manipulation}
+.tg b{font-size:15px}.tg span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tg.sel{border-color:var(--accent);background:var(--bg2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.tg.dead{opacity:.35;text-decoration:line-through;pointer-events:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.abtn{appearance:none;border:none;border-radius:24px;min-height:150px;font:inherit;font-size:46px;color:var(--accent-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.abtn span{font-size:22px;font-weight:800}
+.abtn.atk{background:var(--bad)}.abtn.bld{background:var(--good)}
+.abtn:active,.abtn.pop{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.abtn.off{opacity:.35;pointer-events:none}
+.center-text{text-align:center}
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rank li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg2)}
+.rank li b{min-width:36px}
+.rank li.me{outline:2px solid var(--accent)}
+.rank li span.r{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* overlay */
+.overlay{position:fixed;inset:0;z-index:100;background:var(--ov-bg);color:var(--ov-ink);display:none;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.overlay.on{display:flex;align-items:center;justify-content:center}
+.ovbox{width:min(560px,100%);text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.ovtitle{font-size:30px;font-weight:900;color:var(--accent2)}
+.ovsub{font-size:17px;opacity:.85;line-height:1.5}
+.bigtime{font-size:76px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.bigbtn{appearance:none;border:none;width:min(320px,90%);min-height:140px;border-radius:30px;font:inherit;font-size:40px;font-weight:900;background:var(--accent2);color:#201507;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 8px 0 rgba(0,0,0,.4)}
+.bigbtn:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.bigbtn:disabled{opacity:.35}
+.ovlist{list-style:none;padding:0;margin:0;width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
+.ovlist li{background:var(--ov-card);padding:8px 14px;border-radius:12px;display:flex;gap:10px}
+.ovlist li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{width:min(400px,100%)}
+.modal h3{margin-bottom:6px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+
+/* public screen */
+.screen{padding:20px 28px;gap:16px}
+.shead{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.stitle{font-size:clamp(28px,4vw,52px);font-weight:900}
+.sinfo{margin-left:auto;font-size:clamp(18px,2.4vw,32px);font-weight:700;color:var(--accent)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tcard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;min-height:140px;box-shadow:var(--shadow)}
+.tcard .th{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.tcard .tn{font-size:24px;font-weight:800;color:hsl(var(--h) 60% 45%)}
+:root[data-theme="dark"] .tcard .tn{color:hsl(var(--h) 80% 70%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tcard .tn{color:hsl(var(--h) 80% 70%)}}
+.bubbles{display:flex;flex-wrap:wrap;gap:10px}
+.bubble{position:relative;padding:8px 16px;border-radius:20px;background:hsl(var(--h) 75% 88%);color:#2a2018;font-size:20px;font-weight:700;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.bubble::after{content:"";position:absolute;left:14px;bottom:-7px;border:7px solid transparent;border-top-color:hsl(var(--h) 75% 88%);border-bottom:0}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.castle{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--shadow);overflow:hidden}
+.castle .chead{width:100%;display:flex;justify-content:space-between;align-items:baseline}
+.castle .ctn{font-size:22px;font-weight:800}
+.castle .cmem{font-size:14px;color:var(--muted)}
+.wallbox{position:relative;width:100%;height:clamp(90px,17vh,180px);border-bottom:6px solid var(--brick2)}
+.bricks{position:absolute;left:6%;right:6%;bottom:0;height:50%;transition:height .35s ease;
+  background:linear-gradient(var(--mortar) 2px,transparent 2px) 0 0/100% 14px,linear-gradient(90deg,var(--mortar) 2px,transparent 2px) 0 0/28px 14px,var(--brick)}
+.bricks::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px;background:repeating-linear-gradient(90deg,var(--brick) 0 16px,transparent 16px 32px)}
+.rubble{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:48px}
+.castle .num{font-size:clamp(34px,4vw,56px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.castle.dead{filter:grayscale(1);opacity:.55}
+.castle.dead .rubble{display:flex}
+.castle.dead .bricks{height:6% !important}
+.castle.hit{animation:shake .28s}
+.castle.hit .num{color:var(--bad)}
+.castle.build .num{color:var(--good)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.flt{position:absolute;top:44%;left:50%;font-weight:900;font-size:28px;animation:rise .9s ease-out forwards;pointer-events:none}
+.flt.m{color:var(--bad)}.flt.p{color:var(--good)}
+@keyframes rise{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+.srank{background:var(--card);border-radius:20px;padding:20px;border:2px solid var(--accent2)}
+.srank h2{font-size:34px;margin-bottom:10px;text-align:center}
+.fh{text-align:center;margin:0 0 6px;font-size:22px}
+.srank .fh{font-size:44px}
+.mvp{text-align:center;font-size:18px;margin:8px 0 12px;padding:8px;border-radius:12px;background:var(--bg2)}
+.srank .mvp{font-size:32px;padding:14px}
+.srank .rank li{font-size:26px;padding:12px 18px}
+
+/* admin */
+.abar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.abar h2{font-size:22px}
+.abar .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700}
+.tab{display:none;flex-direction:column;gap:12px}
+.tab.on{display:flex}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rowx{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.scroll-x{overflow-x:auto}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;background:var(--bg2)}
+.badge.on{background:var(--good);color:var(--accent-ink)}
+.badge.off{background:var(--bad);color:var(--accent-ink)}
+.cfgf label{margin:6px 0 4px;font-size:13px}
+.cfgf input{padding:8px 10px;font-size:15px}
+</style>
+</head>
+<body>
+
+<section id="vLoading" class="view on center"><div class="spinner"></div><p id="loadMsg" class="muted">連線中…</p></section>
+
+<section id="vLogin" class="view center">
+  <div class="card login">
+    <div class="logo">🏰</div>
+    <h1>互動小遊戲</h1>
+    <p class="muted" id="lgReg"></p>
+    <label for="lgName">你的暱稱</label>
+    <input id="lgName" maxlength="12" placeholder="輸入你想使用的名稱" autocomplete="off">
+    <label for="lgTable">你的桌號</label>
+    <select id="lgTable"></select>
+    <button id="lgBtn" class="btn primary big">加入遊戲</button>
+    <p id="lgMsg" class="msg"></p>
+    <div class="foot"><button id="lgAdmin" class="link">後台管理</button><button id="lgScreen" class="link">公屏顯示</button></div>
+  </div>
+</section>
+
+<section id="vWait" class="view center">
+  <div class="card wait">
+    <div class="big">⏳</div>
+    <h2 id="wName"></h2>
+    <div class="pill" id="wTable"></div>
+    <p id="wMsg" class="muted"></p>
+    <p class="muted" style="font-size:13px">如需修改名稱，請洽管理者協助。</p>
+  </div>
+</section>
+
+<section id="vOther" class="view center">
+  <div class="card wait"><div class="big">🎮</div><h2 id="oTitle"></h2><p id="oMsg" class="muted"></p></div>
+</section>
+
+<section id="vG1P" class="view">
+  <div class="ptop"><div><div id="pName" class="pname"></div><div id="pStatus" class="muted"></div></div><div id="pTimer" class="timer">5:00</div></div>
+  <div class="card mycastle"><div class="muted">我的城堡</div><div id="pBricks" class="pbricks">0</div><div class="cbar"><i id="pBar"></i></div><div id="pState" class="muted" style="margin-top:6px"></div></div>
+  <div class="muted lbl">選擇攻擊目標</div>
+  <div id="pTargets" class="targets"></div>
+  <div class="actions">
+    <button id="btnAtk" class="abtn atk">⚔️<span>攻打</span></button>
+    <button id="btnBuild" class="abtn bld">🧱<span>建造</span></button>
+  </div>
+  <div id="pStats" class="muted center-text"></div>
+  <div id="pEnd" class="card hide"></div>
+</section>
+
+<section id="vScreen" class="view screen">
+  <header class="shead"><div class="stitle" id="sTitle">🏰 互動小遊戲</div><div id="sInfo" class="sinfo"></div></header>
+  <div id="sLobby"><div id="sTables" class="tgrid"></div></div>
+  <div id="sG1" class="hide"><div id="sCastles" class="cgrid"></div><div id="sRank" class="srank hide" style="margin-top:16px"></div></div>
+  <div id="sOther" class="hide card center-text" style="font-size:32px;padding:50px"></div>
+  <div style="margin-top:auto"><button id="sBack" class="link">返回登入頁</button></div>
+  <div id="sOv" class="overlay"><div id="sOvBody" class="ovbox"></div></div>
+</section>
+
+<section id="vAdmin" class="view">
+  <div class="abar">
+    <h2>🛠 後台管理</h2>
+    <span id="lockBadge" class="badge"></span>
+    <div class="sp"><button class="btn sm" data-do="toScreen">切換至公屏顯示</button><button class="btn sm" data-do="adminExit">登出後台</button></div>
+  </div>
+  <nav class="tabs" id="aTabs">
+    <button data-tab="overview" class="on">總覽 / 登記</button>
+    <button data-tab="players">玩家管理</button>
+    <button data-tab="g1">遊戲一</button>
+    <button data-tab="g2">遊戲二</button>
+    <button data-tab="g3">遊戲三</button>
+    <button data-tab="settings">系統設定</button>
+  </nav>
+
+  <div class="tab on" id="tab-overview">
+    <div class="card">
+      <h3>使用者登記</h3>
+      <div class="rowx" style="margin-top:10px"><span id="aRegState" class="badge"></span><button class="btn good" data-do="regOpen">開始登記</button><button class="btn danger" data-do="regClose">結束登記</button></div>
+    </div>
+    <div class="card">
+      <h3>遊玩桌數（組別數）</h3>
+      <div class="rowx" style="margin-top:10px"><input id="aTables" type="number" min="2" max="20" style="width:110px"><button class="btn primary" data-do="saveTables">儲存桌數</button></div>
+    </div>
+    <div class="card">
+      <h3>目前畫面</h3>
+      <p class="muted" style="margin:6px 0">所有使用者與公屏目前顯示：<b id="aCurrent"></b></p>
+      <button class="btn" data-do="toLobby">返回大廳（等待畫面）</button>
+    </div>
+    <div class="card"><h3>各桌登記狀況</h3><div id="aSummary" style="margin-top:8px"></div></div>
+  </div>
+
+  <div class="tab" id="tab-players">
+    <div class="card"><h3>玩家名單 <span id="aPCount" class="muted"></span></h3><div class="scroll-x" id="aPlayers" style="margin-top:8px"></div></div>
+  </div>
+
+  <div class="tab" id="tab-g1">
+    <div class="card">
+      <h3>🏰 遊戲一：城堡攻防戰</h3>
+      <div class="rowx" style="margin:10px 0"><span id="g1Badge" class="badge"></span><span id="g1Timer" class="muted"></span></div>
+      <div class="rowx">
+        <button class="btn good" data-do="g1Start">遊戲開始</button>
+        <button class="btn danger" data-do="g1End">遊戲結束</button>
+        <button class="btn primary" data-do="g1Settle">分數結算（公佈）</button>
+      </div>
+      <div class="rowx" style="margin-top:10px">
+        <button class="btn" data-do="g1ManualTap">啟動加分小遊戲（10.00 秒挑戰）</button>
+        <button class="btn" data-do="g1ManualSuper">啟動超級點擊王</button>
+      </div>
+    </div>
+    <div class="card cfgf">
+      <h3>遊戲設定</h3>
+      <div class="grid2">
+        <div><label>磚牆塊數（厚度）</label><input id="cBricks" type="number" min="10"></div>
+        <div><label>遊戲時間（秒）</label><input id="cDur" type="number" min="30"></div>
+        <div><label>加分遊戲門檻（塊）</label><input id="cTh1" type="number" min="1"></div>
+        <div><label>特殊事件門檻（塊）</label><input id="cTh2" type="number" min="1"></div>
+        <div><label>加分塊數 最少</label><input id="cBmin" type="number" min="1"></div>
+        <div><label>加分塊數 最多</label><input id="cBmax" type="number" min="1"></div>
+        <div><label>扣磚塊數 最少</label><input id="cPmin" type="number" min="1"></div>
+        <div><label>扣磚塊數 最多</label><input id="cPmax" type="number" min="1"></div>
+      </div>
+      <div class="rowx" style="margin-top:12px"><button class="btn primary" data-do="g1SaveCfg">儲存設定</button><span class="muted" style="font-size:13px">設定會在下一次「遊戲開始」時套用</span></div>
+    </div>
+    <div class="card"><h3>歷史結算紀錄</h3><div id="g1Hist" class="scroll-x" style="margin-top:8px"></div></div>
+    <div class="card"><h3>即時狀況</h3><div id="g1Monitor" class="scroll-x" style="margin-top:8px"></div></div>
+  </div>
+
+  <div class="tab" id="tab-g2"><div class="card" id="g2Panel"></div></div>
+  <div class="tab" id="tab-g3"><div class="card" id="g3Panel"></div></div>
+
+  <div class="tab" id="tab-settings">
+    <div class="card">
+      <h3>修改後台密碼</h3>
+      <div class="rowx" style="margin-top:10px"><button class="btn primary" data-do="changePw">修改密碼</button></div>
+    </div>
+    <div class="card">
+      <h3>資料管理</h3>
+      <div class="rowx" style="margin-top:10px"><button class="btn danger" data-do="clearPlayers">清空所有玩家</button></div>
+      <p class="muted" style="font-size:13px">清空後所有人需要重新登記名稱。</p>
+    </div>
+  </div>
+</section>
+
+<!-- player overlay -->
+<div id="ovP" class="overlay">
+  <div id="ovCd" class="ovbox hide"><div class="ovtitle">⚔️ 遊戲即將開始</div><div class="bigtime" id="cdNum" style="font-size:150px">3</div></div>
+  <div id="ovTap" class="ovbox hide">
+    <div class="ovtitle">⏱ 10.00 秒挑戰</div>
+    <div class="ovsub" id="tapHint"></div>
+    <div class="bigtime" id="tapTime">0.00</div>
+    <button id="tapBtn" class="bigbtn">開始</button>
+    <div class="ovsub" id="tapMsg"></div>
+  </div>
+  <div id="ovSuper" class="ovbox hide">
+    <div class="ovtitle">👑 超級點擊王</div>
+    <div class="ovsub" id="supHint"></div>
+    <div class="bigtime" id="supBig">5</div>
+    <button id="supBtn" class="bigbtn">點！</button>
+    <div class="ovsub" id="supMsg"></div>
+  </div>
+  <div id="ovRes" class="ovbox hide"><div id="ovResBody" class="ovbox"></div></div>
+  <div id="ovSpec" class="ovbox hide"><div class="ovtitle">👀 觀戰中</div><div class="ovsub" id="specMsg"></div></div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setText(el,t){t=String(t);if(el._t!==t){el._t=t;el.textContent=t}}
+function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
+const hue=t=>(t*47+10)%360;
+const tName=t=>'第'+t+'桌';
+const fmtMs=ms=>(ms/1000).toFixed(2);
+const fmtClock=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+const DEF_CFG={bricks:1000,duration:300,th1:700,th2:300,bmin:100,bmax:500,pmin:100,pmax:500};
+const SUPER_HASH='pz5nr2o8dq71wstyydv1zd';
+
+/* hashing (not cryptographic; enough for an event backend) */
+function cyrb53(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+const hash2=s=>cyrb53(s,1).toString(36)+cyrb53(s,7).toString(36);
+const normName=n=>n.normalize('NFKC').trim().replace(/\s+/g,' ');
+const nameKey=n=>'n'+hash2(normName(n).toLowerCase());
+const pwHash=s=>'p'+hash2('castle-salt:'+s);
+const DEFAULT_HASH='p6617iea7sr1xhl58z4yvk';
+
+
+/* =====================================================================
+   ★ 部署前請先貼上你的 Firebase 設定（見下方說明）
+   Firebase 控制台 → 專案設定 → 一般 → 你的應用程式 → SDK 設定與配置
+   注意：一定要有 databaseURL（需先建立 Realtime Database）
+   ===================================================================== */
+const FIREBASE_CONFIG={
+  apiKey:"貼上你的 apiKey",
+  authDomain:"貼上你的 authDomain",
+  databaseURL:"貼上你的 databaseURL",
+  projectId:"貼上你的 projectId",
+  appId:"貼上你的 appId"
+};
+
+/* ---------- Firebase Realtime Database adapter ----------
+   每份文件以 {j: JSON字串} 儲存，避免 RTDB 對陣列／null 的特殊處理。 */
+function makeDb(rtdb){
+  const enc=o=>({j:JSON.stringify(o)});
+  const dec=v=>{if(!v||typeof v.j!=='string')return null;try{return JSON.parse(v.j)}catch(e){return null}};
+  const mkSnap=(id,v)=>{const d=dec(v);return {id,exists:d!==null,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}}};
+  const lastSeg=p=>p.split('/').pop();
+  return {
+    doc(path){
+      const ref=rtdb.ref(path),id=lastSeg(path);
+      return {
+        id,path,
+        get:()=>ref.once('value').then(s=>mkSnap(id,s.val())),
+        set:o=>ref.set(enc(o)),
+        update:p=>ref.transaction(cur=>enc({...(dec(cur)||{}),...p})).then(()=>{}),
+        delete:()=>ref.remove(),
+        claim:obj=>ref.transaction(cur=>{const d=dec(cur);if(d&&d.deviceId&&d.deviceId!==obj.deviceId)return;return enc(obj)}).then(r=>r.committed),
+        acquire:({holder,ttlMs})=>{
+          const ttl=Math.min(600000,Math.max(1000,ttlMs||30000));
+          return ref.transaction(cur=>{const d=dec(cur)||{},L=d._lease;if(L&&L.h!==holder&&L.e>Date.now())return;d._lease={h:holder,e:Date.now()+ttl};return enc(d)}).then(r=>({acquired:!!r.committed}));
+        },
+        onSnapshot(next,err){
+          const cb=s=>next(mkSnap(id,s.val()));
+          ref.on('value',cb,e=>err&&err(e));
+          return ()=>ref.off('value',cb);
+        }
+      };
+    },
+    collection(path){
+      const ref=rtdb.ref(path);
+      return {
+        onSnapshot(next,err){
+          const map=new Map();let ready=false,t=null;
+          const emit=()=>next({docs:[...map].map(([k,v])=>mkSnap(k,v)),size:map.size});
+          const sched=()=>{if(!ready||t)return;t=setTimeout(()=>{t=null;emit()},80)};
+          const a=s=>{map.set(s.key,s.val());sched()};
+          const r=s=>{map.delete(s.key);sched()};
+          const eh=e=>err&&err(e);
+          ref.on('child_added',a,eh);ref.on('child_changed',a,eh);ref.on('child_removed',r,eh);
+          ref.once('value').then(()=>{ready=true;emit()}).catch(eh);
+          return ()=>{ref.off('child_added',a);ref.off('child_changed',a);ref.off('child_removed',r)};
+        }
+      };
+    }
+  };
+}
+
+const S={ready:false,db:null,user:null,deviceId:null,tabId:'t'+Math.random().toString(36).slice(2,10),
+  players:[],g1p:{},minir:[],samples:[],offset:0,adminOpen:false,canWrite:null,canEdit:false,
+  local:null,dirty:false,flushing:false,flushT:null,target:null,tab:'overview',cfgInit:false,loaded:{}};
+const H={lock:false,hb:0};
+let META,G1,MINI,HB,CFG,HIST,GS={};
+
+/* ---------- store with serialized single-writer writes ---------- */
+class Store{
+  constructor(path){this.path=path;this.ref=S.db.doc(path);this.data={};this.q=0;this.chain=Promise.resolve()}
+  apply(d){if(this.q===0)this.data=d||{}}
+  _w(obj){this.data=obj;this.q++;const snap=clone(obj);
+    this.chain=this.chain.then(()=>this.ref.set(snap)).catch(e=>{console.error(e);toast('寫入失敗：'+((e&&e.message)||e))}).then(()=>{this.q--});
+    return this.chain}
+  patch(p){return this._w({...this.data,...p})}
+  replace(o){return this._w(o)}
+}
+const meta=()=>({regOpen:true,tables:6,current:'lobby',...(META?META.data:{})});
+const G1get=()=>{const d=(G1&&G1.data)||{};return {status:'idle',teams:[],...d,cfg:{...DEF_CFG,...(d.cfg||{})}}};
+const Gget=n=>({status:'idle',showResult:false,...((GS[n]&&GS[n].data)||{})});
+const syncNow=()=>Date.now()+((S.adminOpen&&H.lock)?0:S.offset);
+
+/* ---------- ui helpers ---------- */
+let toastT=null;
+function toast(t){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none'},2800)}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id))}
+function syncKeyed(container,keys,create,update){
+  const map=container._m||(container._m=new Map());
+  for(const [k,el] of [...map]){if(!keys.includes(k)){el.remove();map.delete(k)}}
+  keys.forEach((k,i)=>{let el=map.get(k);if(!el){el=create(k);map.set(k,el)}update(el,k,i);if(container.children[i]!==el)container.insertBefore(el,container.children[i]||null)});
+}
+function openModal(o){
+  return new Promise(res=>{
+    const root=$('modalRoot');root.innerHTML='';
+    const bg=document.createElement('div');bg.className='modal-bg';
+    const box=document.createElement('div');box.className='card modal';
+    box.innerHTML='<h3></h3><p class="muted" style="margin:4px 0 0"></p>';
+    box.querySelector('h3').textContent=o.title||'';
+    box.querySelector('p').textContent=o.text||'';
+    const inputs=[];
+    (o.fields||[]).forEach(f=>{
+      const l=document.createElement('label');l.textContent=f.label||'';box.appendChild(l);
+      let inp;
+      if(f.type==='select'){inp=document.createElement('select');f.options.forEach(op=>{const e=document.createElement('option');e.value=op;e.textContent=f.fmt?f.fmt(op):op;inp.appendChild(e)});}
+      else{inp=document.createElement('input');inp.type=f.type||'text';if(f.ph)inp.placeholder=f.ph;if(f.max)inp.maxLength=f.max}
+      if(f.value!=null)inp.value=f.value;
+      box.appendChild(inp);inputs.push(inp);
+    });
+    const err=document.createElement('p');err.className='msg';box.appendChild(err);
+    const row=document.createElement('div');row.className='row';
+    (o.links||[]).forEach(l=>{const b=document.createElement('button');b.className='link';b.textContent=l.text;b.onclick=()=>{root.innerHTML='';res({link:l.id})};row.appendChild(b)});
+    const sp=document.createElement('span');sp.style.flex='1';row.appendChild(sp);
+    if(!o.noCancel){const c=document.createElement('button');c.className='btn';c.textContent='取消';c.onclick=()=>{root.innerHTML='';res(null)};row.appendChild(c)}
+    const ok=document.createElement('button');ok.className='btn primary';ok.textContent=o.ok||'確定';
+    const submit=async()=>{
+      const vals=inputs.map(i=>i.value);
+      ok.disabled=true;
+      if(o.check){let m=null;try{m=await o.check(vals)}catch(e){m=String((e&&e.message)||e)}if(m){err.textContent=m;ok.disabled=false;return}}
+      root.innerHTML='';res({values:vals});
+    };
+    ok.onclick=submit;row.appendChild(ok);box.appendChild(row);
+    box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();submit()}});
+    bg.appendChild(box);root.appendChild(bg);
+    if(inputs[0])setTimeout(()=>inputs[0].focus(),30);
+  });
+}
+const askConfirm=(text,ok)=>openModal({title:'請確認',text,ok:ok||'確定'}).then(r=>!!r);
+
+/* ---------- data helpers ---------- */
+const myPlayer=()=>S.players.find(p=>p.deviceId===S.deviceId&&p.name)||null;
+const validPlayers=()=>S.players.filter(p=>p.name&&p.deviceId);
+
+function g1Bricks(){
+  const g=G1get(),out={};
+  (g.teams||[]).forEach(t=>{out[t]=g.cfg.bricks+((g.adj&&g.adj[t])||0)});
+  const elim=g.elim||[];
+  const add=q=>{if(!q||q.round!==g.round)return;if(out[q.team]!==undefined)out[q.team]+=(q.b||0);const a=q.a||{};for(const t in a){if(out[t]!==undefined)out[t]-=a[t]}};
+  for(const id in S.g1p){if(id===S.deviceId&&S.local&&S.local.round===g.round)continue;add(S.g1p[id])}
+  if(S.local&&S.local.round===g.round)add(S.local);
+  for(const t in out){out[t]=elim.includes(+t)?0:Math.max(0,out[t])}
+  return out;
+}
+function g1Remaining(g){if(g.status!=='running')return 0;const ref=g.pausedAt||Math.max(syncNow(),g.startsAt||0);return Math.max(0,g.endsAt-ref)}
+
+/* ---------- init ---------- */
+function getDeviceId(){
+  let id=null;try{id=localStorage.getItem('castle_device')}catch(e){}
+  if(!id){id='d'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{localStorage.setItem('castle_device',id)}catch(e){}}
+  return id;
+}
+async function init(){
+  show('vLoading');
+  S.deviceId=getDeviceId();
+  const cfgv=FIREBASE_CONFIG;
+  if(!cfgv||!cfgv.databaseURL||/貼上/.test(cfgv.databaseURL+cfgv.apiKey)){$('loadMsg').textContent='尚未設定 Firebase：請在 HTML 檔案中填入 FIREBASE_CONFIG。';return}
+  if(!window.firebase){$('loadMsg').textContent='無法載入 Firebase 元件，請檢查網路連線。';return}
+  try{firebase.initializeApp(cfgv);S.db=makeDb(firebase.database())}catch(e){$('loadMsg').textContent='Firebase 初始化失敗：'+((e&&e.message)||e);return}
+  S.canWrite=true;S.canEdit=true;
+  META=new Store('ctrl/meta');G1=new Store('ctrl/g1');MINI=new Store('ctrl/mini');HB=new Store('ctrl/hb');CFG=new Store('ctrl/g1cfg');HIST=new Store('ctrl/g1hist');
+  GS.g2=new Store('ctrl/g2');GS.g3=new Store('ctrl/g3');
+  const watch=(st,key)=>st.ref.onSnapshot(s=>{st.apply(s.exists?s.data():null);S.loaded[key]=1;requestRender()},e=>console.warn(key,e));
+  watch(META,'meta');watch(G1,'g1');watch(MINI,'mini');watch(CFG,'cfg');watch(HIST,'hist');watch(GS.g2,'g2');watch(GS.g3,'g3');
+  HB.ref.onSnapshot(s=>{
+    if(!s.exists||s.metadata.fromCache)return;
+    const t=s.data().t;if(typeof t!=='number')return;
+    S.samples.push(t-Date.now());if(S.samples.length>8)S.samples.shift();
+    S.offset=Math.max(...S.samples);
+  },()=>{});
+  db.collection('players').onSnapshot(q=>{S.players=q.docs.map(d=>({key:d.id,...d.data()}));S.loaded.players=1;requestRender()},e=>console.warn(e));
+  db.collection('g1p').onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});S.g1p=o;requestRender()},e=>console.warn(e));
+  db.collection('minir').onSnapshot(q=>{S.minir=q.docs.map(d=>({id:d.id,...d.data()}));requestRender()},e=>console.warn(e));
+  setTimeout(()=>{S.ready=true;requestRender()},6000);
+  const poll=setInterval(()=>{if(S.loaded.meta&&S.loaded.players&&S.loaded.g1){clearInterval(poll);S.ready=true;requestRender()}},100);
+  wire();
+  setInterval(requestRender,250);
+  setInterval(hostTick,500);
+  setInterval(lockLoop,2000);
+  window.addEventListener('hashchange',requestRender);
+  requestAnimationFrame(rafLoop);
+}
+
+let rq=0;
+function requestRender(){if(rq)return;rq=setTimeout(()=>{rq=0;try{render()}catch(e){console.error(e)}},60)}
+
+/* ---------- routing / render ---------- */
+function render(){
+  if(!S.ready){return}
+  const r=location.hash==='#screen'?'screen':(S.adminOpen?'admin':'player');
+  if(r==='screen'){show('vScreen');renderScreen()}
+  else if(r==='admin'){show('vAdmin');renderAdmin();$('ovP').classList.remove('on')}
+  else renderPlayer();
+}
+
+function renderPlayer(){
+  const me=myPlayer(),m=meta(),g=G1get();
+  if(!me){show('vLogin');renderLogin();$('ovP').classList.remove('on');return}
+  const g2=Gget('g2'),g3=Gget('g3');
+  if(m.current==='g1'&&(g.status==='running'||g.status==='ended')){show('vG1P');renderG1P(me,g)}
+  else if((m.current==='g2'&&g2.status!=='idle')||(m.current==='g3'&&g3.status!=='idle')){
+    show('vOther');$('ovP').classList.remove('on');
+    const gg=m.current==='g2'?g2:g3;
+    setText($('oTitle'),(m.current==='g2'?'遊戲二':'遊戲三')+(gg.status==='running'?' 進行中':' 已結束'));
+    setText($('oMsg'),'此遊戲內容開發中，敬請期待。');
+  }else{
+    show('vWait');$('ovP').classList.remove('on');
+    setText($('wName'),me.name);setText($('wTable'),tName(me.table));
+    const joined=validPlayers().length;
+    setText($('wMsg'),(m.current==='g1'?'遊戲一即將開始，請準備！':'已登記完成，請等待主持人開始遊戲')+'（目前已有 '+joined+' 人加入）');
+  }
+}
+
+function renderLogin(){
+  const m=meta(),sel=$('lgTable');
+  if(sel.options.length!==m.tables){
+    const cur=sel.value;sel.innerHTML='';
+    for(let i=1;i<=m.tables;i++){const o=document.createElement('option');o.value=i;o.textContent=tName(i);sel.appendChild(o)}
+    if(cur&&+cur<=m.tables)sel.value=cur;
+  }
+  setText($('lgReg'),m.regOpen?'請輸入名稱並選擇桌號':'目前登記尚未開放或已結束');
+  $('lgBtn').disabled=!m.regOpen||S.registering;
+  if(S.canWrite===false)setText($('lgMsg'),'此連結的權限為「僅檢視」，無法登記。請向主辦方索取可互動的連結。');
+}
+let registering=false;
+async function doRegister(){
+  const msg=$('lgMsg');msg.className='msg';
+  const say=t=>{msg.textContent=t};
+  const name=normName($('lgName').value);const table=+$('lgTable').value;
+  if(!name)return say('請輸入名稱');
+  if([...name].length>12)return say('名稱最多 12 個字');
+  if(!meta().regOpen)return say('目前登記尚未開放');
+  if(S.canWrite===false)return say('此連結權限無法登記');
+  if(myPlayer())return;
+  if(registering)return;registering=true;S.registering=true;$('lgBtn').disabled=true;say('登記中…');
+  try{
+    const ref=S.db.doc('players/'+nameKey(name));
+    const ok=await ref.claim({name,table,deviceId:S.deviceId,ts:Date.now()});
+    if(!ok){say('這個名稱已經有人使用了，請換一個');return}
+    say('');
+  }catch(e){say('登記失敗：'+((e&&e.message)||e))}
+  finally{registering=false;S.registering=false;requestRender()}
+}
+
+/* ---------- player: game 1 ---------- */
+function ensureLocal(g,team){
+  if(!S.local||S.local.round!==g.round||S.local.team!==team){
+    const d=S.g1p[S.deviceId];
+    S.local=(d&&d.round===g.round&&d.team===team)?{round:d.round,team,b:d.b||0,a:{...(d.a||{})}}:{round:g.round,team,b:0,a:{}};
+    S.dirty=false;
+  }
+}
+function renderG1P(me,g){
+  const team=+me.table,br=g1Bricks(),elim=g.elim||[];
+  const participating=(g.teams||[]).includes(team);
+  const dead=!participating||elim.includes(team);
+  if(participating)ensureLocal(g,team);
+  setText($('pName'),tName(team)+' · '+me.name);
+  const rem=g1Remaining(g);
+  setText($('pTimer'),g.status==='running'?(g.pausedAt?'暫停':fmtClock(rem)):'結束');
+  const mine=participating?br[team]:0;
+  setText($('pBricks'),mine);
+  $('pBar').style.width=Math.min(100,mine/g.cfg.bricks*100)+'%';
+  const mstat=MINI.data&&MINI.data.status;const miniOn=mstat&&mstat!=='none';
+  setText($('pStatus'),g.status==='ended'?'遊戲已結束':(dead?'你的城堡已淪陷':'攻擊敵人，守護城堡！'));
+  setText($('pState'),!participating?'本桌未參戰，請觀戰':(dead?'💥 城堡已被攻陷':''));
+  // targets
+  const others=(g.teams||[]).filter(t=>t!==team);
+  if(!S.target||!others.includes(S.target)||elim.includes(S.target)){S.target=others.find(t=>!elim.includes(t))||null}
+  syncKeyed($('pTargets'),others.map(String),k=>{const b=document.createElement('button');b.className='tg';b.dataset.t=k;b.innerHTML='<b></b><span></span>';return b},(el,k)=>{
+    const t=+k;setText(el.children[0],tName(t));setText(el.children[1],br[t]+' 塊');
+    el.classList.toggle('dead',elim.includes(t));el.classList.toggle('sel',S.target===t);
+  });
+  const can=canAct(g,team);
+  $('btnAtk').classList.toggle('off',!(can&&S.target));
+  $('btnBuild').classList.toggle('off',!can);
+  const L=S.local&&S.local.round===g.round?S.local:null;
+  if(L){const atk=Object.values(L.a).reduce((s,x)=>s+x,0);setText($('pStats'),'我已攻打 '+atk+' 次 · 已建造 '+L.b+' 次')}else setText($('pStats'),'');
+  // end panel
+  const end=$('pEnd');
+  if(g.status==='ended'){
+    end.classList.remove('hide');
+    if(g.showResult&&g.result)setHTML(end,finalHTML(g,team));
+    else setHTML(end,'<h3 style="text-align:center">遊戲結束！</h3><p class="muted center-text">結算中…</p>');
+  }else end.classList.add('hide');
+  if(g.status==='ended'&&S.dirty&&!S.flushing)flush();
+  renderPlayerOv(me,g,team,dead);
+}
+function finalHTML(g,myTeam){
+  const r=g.result,w=r[0];
+  const why={time:'時間到，磚塊數最多的組別獲勝',survivor:'只剩一組存活，該組獲勝',manual:'管理員結束遊戲，以磚塊數排名'}[g.reason]||'';
+  let h='<h3 class="fh">🏆 冠軍：'+tName(w.team)+'</h3>'+(why?'<p class="muted center-text">'+why+'</p>':'');
+  if(g.mvp)h+='<div class="mvp">⭐ 冠軍組 MVP：<b>'+esc(g.mvp.name)+'</b>，共打擊 <b>'+g.mvp.count+'</b> 下</div>';
+  h+='<ul class="rank">'+r.map((x,i)=>'<li class="'+(x.team===myTeam?'me':'')+'"><b>'+(['🥇','🥈','🥉'][i]||('#'+(i+1)))+'</b>'+tName(x.team)+'<span class="r">'+(x.alive?x.bricks+' 塊':'已淪陷')+'</span></li>').join('')+'</ul>';
+  return h;
+}
+function canAct(g,team){
+  if(g.status!=='running')return false;
+  if(syncNow()<(g.startsAt||0))return false;
+  const m=MINI.data&&MINI.data.status;if(m&&m!=='none')return false;
+  if(!(g.teams||[]).includes(team)||(g.elim||[]).includes(team))return false;
+  return true;
+}
+let lastAct=0;
+function act(kind){
+  const me=myPlayer();if(!me)return;const g=G1get(),team=+me.table;
+  if(!canAct(g,team))return;
+  const t=performance.now();if(t-lastAct<90)return;
+  ensureLocal(g,team);
+  if(kind==='build'){S.local.b++}
+  else{if(!S.target||(g.elim||[]).includes(S.target))return;S.local.a[S.target]=(S.local.a[S.target]||0)+1}
+  lastAct=t;S.dirty=true;scheduleFlush();requestRender();
+}
+function scheduleFlush(){if(S.flushT||S.flushing)return;S.flushT=setTimeout(flush,600)}
+async function flush(){
+  S.flushT=null;if(!S.dirty||!S.local)return;
+  S.flushing=true;S.dirty=false;const L=clone(S.local);const me=myPlayer();
+  try{await S.db.doc('g1p/'+S.deviceId).set({...L,name:me?me.name:'',ts:Date.now()})}catch(e){S.dirty=true;console.warn(e)}
+  S.flushing=false;if(S.dirty)scheduleFlush();
+}
+
+/* ---------- player overlays (mini games) ---------- */
+let T={id:null,state:'ready',t0:0,ms:null};
+let U={id:null,clicks:0,sent:false};
+function renderPlayerOv(me,g,team,dead){
+  const m=MINI.data||{},st=m.status||'none',ov=$('ovP');
+  if(g.status==='running'&&st==='none'&&syncNow()<(g.startsAt||0)){
+    ov.classList.add('on');['ovTap','ovSuper','ovRes','ovSpec'].forEach(x=>$(x).classList.add('hide'));$('ovCd').classList.remove('hide');
+    setText($('cdNum'),Math.max(1,Math.ceil((g.startsAt-syncNow())/1000)));return}
+  $('ovCd').classList.add('hide');
+  if(st==='none'||g.status!=='running'){ov.classList.remove('on');return}
+  ov.classList.add('on');
+  const showOnly=id=>['ovTap','ovSuper','ovRes','ovSpec'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+  if(st==='result'){showOnly('ovRes');setHTML($('ovResBody'),resultHTML(m,team));return}
+  if(dead){showOnly('ovSpec');setText($('specMsg'),(st==='tap'?'10.00 秒挑戰':'超級點擊王')+'進行中，你的城堡已淪陷，請觀戰。');return}
+  if(st==='tap'){
+    if(T.id!==m.id)T={id:m.id,state:'ready',t0:0,ms:null};
+    showOnly('ovTap');updateTapUI(m);
+  }else if(st==='super'){
+    if(U.id!==m.id)U={id:m.id,clicks:0,sent:false};
+    showOnly('ovSuper');updateSuperUI(m,team,me);
+  }
+}
+function triggerText(m,th){return m.trigger!=null?tName(m.trigger)+' 的城堡低於 '+th+' 塊，啟動事件！':'管理員啟動事件！'}
+function updateTapUI(m){
+  const g=G1get();
+  setText($('tapHint'),triggerText(m,g.cfg.th1)+' 按「開始」後在心中數 10 秒，剛好 10.00 秒時按「停」。誰最接近，他的那一組就獲得磚塊！');
+  const btn=$('tapBtn');
+  if(T.state==='ready'){
+    const cd=(m.startsAt||0)-syncNow();
+    if(cd>0){btn.textContent='準備';btn.disabled=true;setText($('tapTime'),Math.ceil(cd/1000));setText($('tapMsg'),'倒數結束後按「開始」');return}
+    const late=syncNow()>m.openUntil;
+    btn.textContent='開始';btn.disabled=late;setText($('tapTime'),'0.00');
+    setText($('tapMsg'),late?'時間已過，無法參加這一輪':'');
+  }else if(T.state==='running'){
+    btn.textContent='停';btn.disabled=false;updateTapTime();
+  }else{
+    btn.textContent='已送出';btn.disabled=true;
+    setText($('tapTime'),fmtMs(T.ms));
+    setText($('tapMsg'),'你的成績：'+fmtMs(T.ms)+' 秒（差 '+fmtMs(Math.abs(T.ms-10000))+' 秒），等待其他人…');
+  }
+}
+function updateTapTime(){
+  if(T.state!=='running')return;
+  const el=performance.now()-T.t0;
+  if(el>15000){finishTap(15000);return}
+  setText($('tapTime'),el<2000?fmtMs(el):'?.??');
+  setText($('tapMsg'),el<2000?'':'數字已隱藏，靠感覺！');
+}
+function tapPress(){
+  const m=MINI.data||{};if(m.status!=='tap'||T.id!==m.id)return;
+  if(T.state==='ready'){if(syncNow()>m.openUntil||syncNow()<(m.startsAt||0))return;T.state='running';T.t0=performance.now();updateTapUI(m)}
+  else if(T.state==='running'){finishTap(performance.now()-T.t0)}
+}
+async function finishTap(ms){
+  if(T.state!=='running')return;
+  T.state='done';T.ms=ms;
+  const me=myPlayer(),m=MINI.data;if(!me||!m)return;
+  updateTapUI(m);
+  const payload={miniId:m.id,kind:'tap',team:+me.table,name:me.name,ms:Math.round(ms),ts:Date.now()};
+  try{await S.db.doc('minir/'+S.deviceId).set(payload)}catch(e){try{await S.db.doc('minir/'+S.deviceId).set(payload)}catch(e2){toast('成績送出失敗')}}
+}
+function supPhase(m){
+  const t=syncNow(),s=m.startsAt;
+  if(t<s)return {p:'count',n:Math.ceil((s-t)/1000)};
+  if(t<s+10000)return {p:'go',left:(s+10000-t)/1000};
+  return {p:'end'};
+}
+function updateSuperUI(m,team,me){
+  const ph=supPhase(m),btn=$('supBtn');
+  setText($('supHint'),triggerText(m,G1get().cfg.th2)+' 10 秒內瘋狂點擊！全組平均點擊最少的那一組會被扣磚。');
+  if(ph.p==='count'){setText($('supBig'),ph.n);btn.disabled=true;setText($('supMsg'),'準備…')}
+  else if(ph.p==='go'){setText($('supBig'),ph.left.toFixed(1));btn.disabled=false;setText($('supMsg'),'點擊次數：'+U.clicks)}
+  else{
+    setText($('supBig'),'時間到');btn.disabled=true;setText($('supMsg'),'你點了 '+U.clicks+' 下，等待結算…');
+    if(!U.sent){U.sent=true;const payload={miniId:m.id,kind:'super',team:+me.table,name:me.name,clicks:U.clicks,ts:Date.now()};
+      S.db.doc('minir/'+S.deviceId).set(payload).catch(()=>S.db.doc('minir/'+S.deviceId).set(payload).catch(()=>toast('成績送出失敗')))}
+  }
+}
+function superPress(){
+  const m=MINI.data||{};if(m.status!=='super'||U.id!==m.id)return;
+  if(supPhase(m).p==='go'){U.clicks++;setText($('supMsg'),'點擊次數：'+U.clicks)}
+}
+function rafLoop(){
+  if(T.state==='running')updateTapTime();
+  const m=MINI.data;
+  if(m&&m.status==='super'&&U.id===m.id&&$('ovP').classList.contains('on')){const me=myPlayer();if(me)updateSuperUI(m,+me.table,me)}
+  requestAnimationFrame(rafLoop);
+}
+function resultHTML(m,myTeam){
+  const r=m.res||{};
+  if(m.kind==='tap'){
+    if(r.none)return '<div class="ovtitle">⏱ 10.00 秒挑戰結果</div><div class="ovsub">沒有人完成挑戰，沒有人獲得磚塊。</div>';
+    const w=r.winner,mine=myTeam===w.team;
+    return '<div class="ovtitle">🏆 挑戰結果</div>'
+      +'<div class="ovsub" style="font-size:22px"><b>'+esc(w.name)+'</b>（'+tName(w.team)+'）最接近！<br>成績 '+fmtMs(w.ms)+' 秒</div>'
+      +'<div class="ovtitle" style="font-size:38px">'+tName(w.team)+' 獲得 +'+r.amount+' 塊磚！</div>'
+      +(mine?'<div class="ovsub">🎉 你的組別獲得了磚塊！</div>':'')
+      +'<ul class="ovlist">'+(r.top||[]).map((x,i)=>'<li><span>'+(i+1)+'.</span><span>'+esc(x.name)+'（'+tName(x.team)+'）</span><span>'+fmtMs(x.ms)+' 秒</span></li>').join('')+'</ul>';
+  }
+  if(r.none)return '<div class="ovtitle">👑 超級點擊王結果</div><div class="ovsub">沒有可統計的資料。</div>';
+  const l=r.loser,mine=myTeam===l.team;
+  return '<div class="ovtitle">👑 超級點擊王結果</div>'
+    +'<div class="ovsub" style="font-size:22px">平均每人點擊最少：<b>'+tName(l.team)+'</b>（'+l.avg.toFixed(1)+' 下）</div>'
+    +'<div class="ovtitle" style="font-size:38px;color:var(--bad)">'+tName(l.team)+' 被扣 '+r.amount+' 塊磚！</div>'
+    +(mine?'<div class="ovsub">😱 你們這組被扣磚了…</div>':'')
+    +'<ul class="ovlist">'+(r.stats||[]).map(x=>'<li><span>'+tName(x.team)+'</span><span>共 '+x.total+' 下 / '+x.mem+' 人</span><span>平均 '+x.avg.toFixed(1)+'</span></li>').join('')+'</ul>';
+}
+
+/* ---------- public screen ---------- */
+function renderScreen(){
+  const m=meta(),g=G1get();
+  const inG1=m.current==='g1'&&g.status!=='idle';
+  const gx=m.current==='g2'||m.current==='g3'?Gget(m.current):null;
+  const inOther=gx&&gx.status!=='idle';
+  $('sLobby').classList.toggle('hide',inG1||inOther);
+  $('sG1').classList.toggle('hide',!inG1);
+  $('sOther').classList.toggle('hide',!inOther);
+  const joined=validPlayers();
+  if(inG1){
+    setText($('sTitle'),'🏰 城堡攻防戰');
+    setText($('sInfo'),g.status==='running'?(g.pausedAt?'⏸ 事件進行中':'⏳ '+fmtClock(g1Remaining(g))):'遊戲結束');
+    renderCastles(g);
+    const rk=$('sRank');
+    if(g.status==='ended'&&g.showResult&&g.result){rk.classList.remove('hide');setHTML(rk,finalHTML(g,null))}
+    else if(g.status==='ended'){rk.classList.remove('hide');setHTML(rk,'<h2>遊戲結束！等待結算…</h2>')}
+    else rk.classList.add('hide');
+  }else if(inOther){
+    setText($('sTitle'),m.current==='g2'?'🎮 遊戲二':'🎮 遊戲三');setText($('sInfo'),'');
+    setText($('sOther'),'此遊戲內容開發中');
+  }else{
+    setText($('sTitle'),'🏰 歡迎加入互動小遊戲');
+    setText($('sInfo'),'已加入 '+joined.length+' 人 · '+(m.regOpen?'登記開放中':'登記已結束'));
+    syncKeyed($('sTables'),Array.from({length:m.tables},(_,i)=>String(i+1)),k=>{
+      const c=document.createElement('div');c.className='tcard';c.style.setProperty('--h',hue(+k));
+      c.innerHTML='<div class="th"><span class="tn"></span><span class="muted tc"></span></div><div class="bubbles"></div>';return c},
+    (el,k)=>{
+      const ps=joined.filter(p=>String(p.table)===k).sort((a,b)=>(a.ts||0)-(b.ts||0));
+      setText(el.querySelector('.tn'),tName(+k));setText(el.querySelector('.tc'),ps.length+' 人');
+      syncKeyed(el.querySelector('.bubbles'),ps.map(p=>p.key),pk=>{const b=document.createElement('div');b.className='bubble';b.style.setProperty('--h',hue(+k));return b},(b,pk,i)=>{setText(b,ps.find(p=>p.key===pk).name)});
+    });
+  }
+  // overlay
+  const mi=MINI.data||{},st=mi.status||'none',ov=$('sOv');
+  if(inG1&&g.status==='running'&&st==='none'&&syncNow()<(g.startsAt||0)){
+    ov.classList.add('on');
+    setHTML($('sOvBody'),'<div class="ovtitle" style="font-size:clamp(34px,5vw,64px)">⚔️ 城堡攻防戰即將開始</div><div class="bigtime" style="font-size:clamp(120px,22vw,320px)">'+Math.max(1,Math.ceil((g.startsAt-syncNow())/1000))+'</div>');return}
+  if(!inG1||g.status!=='running'||st==='none'){ov.classList.remove('on');return}
+  ov.classList.add('on');
+  let html='';
+  if(st==='tap'){
+    const done=S.minir.filter(r=>r.miniId===mi.id&&r.kind==='tap').length;
+    html='<div class="ovtitle" style="font-size:clamp(34px,5vw,64px)">⏱ 10.00 秒挑戰！</div><div class="ovsub" style="font-size:clamp(20px,2.6vw,34px)">'+esc(triggerText(mi,g.cfg.th1))+'<br>請拿起手機，按下開始，剛好 10.00 秒時按停！<br>最接近的人，他的那一組獲得磚塊</div><div class="bigtime">'+((mi.startsAt-syncNow())>0?Math.ceil((mi.startsAt-syncNow())/1000):done+' / '+mi.expected)+'</div><div class="ovsub">'+((mi.startsAt-syncNow())>0?'準備開始…':'人已完成')+'</div>';
+  }else if(st==='super'){
+    const ph=supPhase(mi);
+    const done=S.minir.filter(r=>r.miniId===mi.id&&r.kind==='super').length;
+    const big=ph.p==='count'?ph.n:(ph.p==='go'?ph.left.toFixed(1):'時間到');
+    html='<div class="ovtitle" style="font-size:clamp(34px,5vw,64px)">👑 超級點擊王！</div><div class="ovsub" style="font-size:clamp(20px,2.6vw,34px)">'+esc(triggerText(mi,g.cfg.th2))+'<br>10 秒瘋狂點擊！平均點擊最少的一組被扣磚！</div><div class="bigtime" style="font-size:clamp(90px,14vw,200px)">'+big+'</div>'+(ph.p==='end'?'<div class="ovsub">已回傳 '+done+' / '+mi.expected+' 人</div>':'');
+  }else if(st==='result'){html=resultHTML(mi,null)}
+  setHTML($('sOvBody'),html);
+}
+function renderCastles(g){
+  const br=g1Bricks(),elim=g.elim||[];
+  syncKeyed($('sCastles'),(g.teams||[]).map(String),k=>{
+    const el=document.createElement('div');el.className='castle';
+    el.innerHTML='<div class="chead"><span class="ctn"></span><span class="cmem"></span></div><div class="wallbox"><div class="bricks"></div><div class="rubble">💥</div></div><div class="num">0</div>';return el},
+  (el,k)=>{
+    const t=+k,v=br[t],dead=elim.includes(t);
+    el.style.borderColor='hsl('+hue(t)+' 60% 55%)';
+    setText(el.querySelector('.ctn'),tName(t));
+    setText(el.querySelector('.cmem'),validPlayers().filter(p=>+p.table===t).length+' 人');
+    setText(el.querySelector('.num'),dead?'淪陷':v);
+    el.querySelector('.bricks').style.height=Math.max(4,Math.min(100,v/g.cfg.bricks*100))+'%';
+    el.classList.toggle('dead',dead);
+    const prev=el._p;
+    if(prev!=null&&prev!==v&&g.status==='running'){
+      const d=v-prev;
+      el.classList.remove('hit','build');void el.offsetWidth;el.classList.add(d<0?'hit':'build');
+      const f=document.createElement('span');f.className='flt '+(d<0?'m':'p');f.textContent=(d>0?'+':'')+d;el.appendChild(f);setTimeout(()=>f.remove(),950);
+      clearTimeout(el._ct);el._ct=setTimeout(()=>el.classList.remove('hit','build'),500);
+    }
+    el._p=v;
+  });
+}
+
+/* ---------- admin ---------- */
+function renderAdmin(){
+  const m=meta(),g=G1get();
+  document.querySelectorAll('#aTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+  document.querySelectorAll('#vAdmin .tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+S.tab));
+  const lb=$('lockBadge');setText(lb,H.lock?'● 主控中':'○ 非主控（另一個後台視窗在主控）');lb.className='badge '+(H.lock?'on':'off');
+  const rs=$('aRegState');setText(rs,m.regOpen?'登記開放中':'登記已結束');rs.className='badge '+(m.regOpen?'on':'off');
+  const ti=$('aTables');if(document.activeElement!==ti&&ti.value!==String(m.tables))ti.value=m.tables;
+  setText($('aCurrent'),{lobby:'大廳（等待畫面）',g1:'遊戲一',g2:'遊戲二',g3:'遊戲三'}[m.current]||m.current);
+  const ps=validPlayers();
+  setHTML($('aSummary'),'<table class="t"><tr><th>桌號</th><th>人數</th><th>名單</th></tr>'+Array.from({length:m.tables},(_,i)=>{const l=ps.filter(p=>+p.table===i+1);return '<tr><td>'+tName(i+1)+'</td><td>'+l.length+'</td><td>'+l.map(p=>esc(p.name)).join('、')+'</td></tr>'}).join('')+'</table><p class="muted">總計 '+ps.length+' 人</p>');
+  setText($('aPCount'),'（'+ps.length+' 人）');
+  setHTML($('aPlayers'),'<table class="t"><tr><th>名稱</th><th>桌號</th><th>操作</th></tr>'+ps.slice().sort((a,b)=>a.table-b.table||(a.ts||0)-(b.ts||0)).map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+tName(p.table)+'</td><td><button class="btn sm" data-do="pRename" data-k="'+p.key+'">改名</button> <button class="btn sm" data-do="pTable" data-k="'+p.key+'">換桌</button> <button class="btn sm danger" data-do="pDel" data-k="'+p.key+'">刪除</button></td></tr>').join('')+'</table>');
+  // game 1 cfg init
+  if(!S.cfgInit&&S.loaded.cfg){S.cfgInit=true;fillCfg({...DEF_CFG,...CFG.data})}
+  const st=g.status;
+  const b=$('g1Badge');setText(b,{idle:'尚未開始',running:'進行中',ended:'已結束'}[st]);b.className='badge '+(st==='running'?'on':(st==='ended'?'off':''));
+  setText($('g1Timer'),st==='running'?'剩餘 '+fmtClock(g1Remaining(g))+(g.pausedAt?'（小遊戲暫停中）':''):'');
+  const br=g1Bricks();
+  const teams=st==='idle'?Array.from({length:m.tables},(_,i)=>i+1).filter(t=>ps.some(p=>+p.table===t)):g.teams;
+  const mi=MINI.data||{};
+  let html='<table class="t"><tr><th>桌號</th><th>人數</th><th>磚塊</th><th>狀態</th></tr>'+teams.map(t=>{
+    const dead=(g.elim||[]).includes(t);
+    return '<tr><td>'+tName(t)+'</td><td>'+ps.filter(p=>+p.table===t).length+'</td><td>'+(st==='idle'?'-':br[t])+'</td><td>'+(dead?'淪陷':'存活')
+      +((g.tB||[]).includes(t)?' · 已觸發加分遊戲':'')+((g.tS||[]).includes(t)?' · 已觸發點擊王':'')+'</td></tr>'}).join('')+'</table>';
+  if(mi.status&&mi.status!=='none')html+='<p>🎯 目前小遊戲：'+({tap:'10.00 秒挑戰',super:'超級點擊王',result:'結果公布中'}[mi.status]||mi.status)+'</p>';
+  if((g.pending||[]).length)html+='<p class="muted">等待中的事件：'+g.pending.length+' 個</p>';
+  setHTML($('g1Monitor'),html);
+  const hl=((HIST.data&&HIST.data.list)||[]).slice().reverse();
+  setHTML($('g1Hist'),hl.length?'<table class="t"><tr><th>場次</th><th>時間</th><th>冠軍</th><th>MVP</th><th>排名</th></tr>'+hl.map(h=>'<tr><td>第 '+h.round+' 場</td><td>'+new Date(h.ts).toLocaleTimeString('zh-TW')+'</td><td>'+(h.ranking[0]?tName(h.ranking[0].team):'-')+'</td><td>'+(h.mvp?esc(h.mvp.name)+'（'+h.mvp.count+' 下）':'-')+'</td><td>'+h.ranking.map(r=>tName(r.team)+(r.alive?'('+r.bricks+')':'(淪陷)')).join(' > ')+'</td></tr>').join('')+'</table>':'<p class="muted">尚無紀錄</p>');
+  ['g2','g3'].forEach(n=>{
+    const gg=Gget(n);
+    setHTML($(n+'Panel'),'<h3>🎮 遊戲'+(n==='g2'?'二':'三')+'</h3><p class="muted">遊戲內容尚未開發，目前提供開始／結束／結算控制，之後會接上。</p><div class="rowx"><span class="badge '+(gg.status==='running'?'on':(gg.status==='ended'?'off':''))+'">'+({idle:'尚未開始',running:'進行中',ended:'已結束'}[gg.status])+'</span><button class="btn good" data-do="gStart" data-g="'+n+'">遊戲開始</button><button class="btn danger" data-do="gEnd" data-g="'+n+'">遊戲結束</button><button class="btn primary" data-do="gSettle" data-g="'+n+'">分數結算</button></div>');
+  });
+}
+function fillCfg(c){$('cBricks').value=c.bricks;$('cDur').value=c.duration;$('cTh1').value=c.th1;$('cTh2').value=c.th2;$('cBmin').value=c.bmin;$('cBmax').value=c.bmax;$('cPmin').value=c.pmin;$('cPmax').value=c.pmax}
+function readCfg(){
+  const n=(id,d,min)=>{const v=parseInt($(id).value,10);return Number.isFinite(v)?Math.max(min,v):d};
+  const c={bricks:n('cBricks',1000,10),duration:n('cDur',300,30),th1:n('cTh1',700,1),th2:n('cTh2',300,1),bmin:n('cBmin',100,1),bmax:n('cBmax',500,1),pmin:n('cPmin',100,1),pmax:n('cPmax',500,1)};
+  if(c.bmax<c.bmin)c.bmax=c.bmin;if(c.pmax<c.pmin)c.pmax=c.pmin;return c;
+}
+
+async function adminAction(el){
+  const d=el.dataset.do,m=meta();
+  switch(d){
+    case 'adminExit':S.adminOpen=false;H.lock=false;requestRender();break;
+    case 'toScreen':location.hash='#screen';break;
+    case 'regOpen':META.patch({regOpen:true});break;
+    case 'regClose':META.patch({regOpen:false});break;
+    case 'saveTables':{const v=Math.max(2,Math.min(20,parseInt($('aTables').value,10)||m.tables));META.patch({tables:v});toast('已儲存桌數：'+v);break}
+    case 'toLobby':META.patch({current:'lobby'});break;
+    case 'pRename':{
+      const p=S.players.find(x=>x.key===el.dataset.k);if(!p)break;
+      const r=await openModal({title:'修改名稱',fields:[{label:'新名稱',value:p.name,max:12}],ok:'儲存',check:async v=>{
+        const n=normName(v[0]);if(!n)return '請輸入名稱';const k=nameKey(n);
+        if(k!==p.key&&S.players.some(x=>x.key===k&&x.deviceId))return '這個名稱已被使用';return null}});
+      if(!r)break;const n=normName(r.values[0]),k=nameKey(n);
+      if(k===p.key){await S.db.doc('players/'+p.key).update({name:n})}
+      else{await S.db.doc('players/'+k).set({name:n,table:p.table,deviceId:p.deviceId,ts:p.ts||Date.now()});await S.db.doc('players/'+p.key).delete()}
+      toast('已修改');break}
+    case 'pTable':{
+      const p=S.players.find(x=>x.key===el.dataset.k);if(!p)break;
+      const r=await openModal({title:'更換桌號：'+p.name,fields:[{type:'select',label:'桌號',options:Array.from({length:m.tables},(_,i)=>String(i+1)),fmt:o=>tName(o),value:String(p.table)}],ok:'儲存'});
+      if(!r)break;await S.db.doc('players/'+p.key).update({table:+r.values[0]});toast('已更換');break}
+    case 'pDel':{
+      const p=S.players.find(x=>x.key===el.dataset.k);if(!p)break;
+      if(await askConfirm('確定刪除玩家「'+p.name+'」？該裝置需重新登記。','刪除'))await S.db.doc('players/'+p.key).delete();break}
+    case 'clearPlayers':{
+      if(!await askConfirm('確定清空所有玩家？此動作無法復原。','清空'))break;
+      for(const p of S.players)await S.db.doc('players/'+p.key).delete();toast('已清空');break}
+    case 'changePw':await changePw();break;
+    case 'g1SaveCfg':CFG.patch(readCfg());toast('設定已儲存');break;
+    case 'g1Start':await startGame1();break;
+    case 'g1End':{const g=G1get();if(g.status!=='running'){toast('遊戲不在進行中');break}if(await askConfirm('確定要結束遊戲一？','結束遊戲'))endGame('manual');break}
+    case 'g1Settle':{const g=G1get();if(g.status!=='ended'||!g.result){toast('尚無結算資料（請先結束遊戲）');break}G1.patch({showResult:true});META.patch({current:'g1'});toast('已公布結算');break}
+    case 'g1ManualTap':case 'g1ManualSuper':{
+      const g=G1get();if(g.status!=='running'){toast('遊戲需在進行中');break}
+      G1.patch({pending:(g.pending||[]).concat([{k:d==='g1ManualTap'?'tap':'super',team:null}])});toast('已加入事件佇列');break}
+    case 'gStart':GS[el.dataset.g].patch({status:'running',showResult:false});META.patch({current:el.dataset.g});break;
+    case 'gEnd':GS[el.dataset.g].patch({status:'ended'});break;
+    case 'gSettle':GS[el.dataset.g].patch({showResult:true});toast('已結算');break;
+  }
+}
+async function changePw(){
+  const r=await openModal({title:'修改後台密碼',fields:[{type:'password',label:'新密碼（至少 4 碼）'},{type:'password',label:'再輸入一次'}],ok:'儲存',check:async v=>{if(v[0].length<4)return '密碼至少 4 碼';if(v[0]!==v[1])return '兩次輸入不一致';return null}});
+  if(!r)return;
+  await S.db.doc('secure/admin').set({hash:pwHash(r.values[0]),ts:Date.now()});toast('密碼已更新');
+}
+async function startGame1(){
+  const g0=G1get();
+  if(g0.status==='running'){toast('遊戲已在進行中');return}
+  const m=meta(),cfg=readCfg();CFG.patch(cfg);
+  const teams=[];for(let t=1;t<=m.tables;t++)if(validPlayers().some(p=>+p.table===t))teams.push(t);
+  if(teams.length<1){toast('目前沒有任何玩家');return}
+  if(teams.length<2&&!await askConfirm('目前只有 '+teams.length+' 組有人，仍要開始嗎？','開始'))return;
+  const now=Date.now();
+  HB.patch({t:now});H.hb=now;
+  MINI.replace({status:'none'});
+  G1.replace({status:'running',round:(g0.round||0)+1,cfg,teams,startsAt:now+3000,endsAt:now+3000+cfg.duration*1000,adj:{},elim:[],tB:[],tS:[],pending:[],pausedAt:null,result:null,showResult:false});
+  META.patch({current:'g1'});toast('3 秒後開始！');
+}
+
+/* ---------- host logic (runs on the admin tab holding the lock) ---------- */
+async function lockLoop(){
+  if(!S.adminOpen){H.lock=false;return}
+  try{const r=await S.db.doc('ctrl/hostlock').acquire({holder:S.tabId,ttlMs:5000});H.lock=!!r.acquired}catch(e){H.lock=false}
+}
+function endGame(reason){
+  MINI.replace({status:'none'});
+  G1.patch({status:'ended',result:null,mvp:null,showResult:false,pausedAt:null,endedAt:Date.now(),reason:reason||'manual'});
+}
+function finalizeG1(){
+  const g=G1get();if(g.status!=='ended'||g.result)return;
+  const br=g1Bricks(),elim=g.elim||[],round=g.round;
+  const alive=g.teams.filter(t=>!elim.includes(t)).sort((a,b)=>br[b]-br[a]);
+  const result=alive.map(t=>({team:t,bricks:br[t],alive:true})).concat(elim.slice().reverse().map(t=>({team:t,bricks:0,alive:false})));
+  let mvp=null;const win=result[0];
+  if(win){
+    let best=null;
+    for(const id in S.g1p){const q=S.g1p[id];if(q.round!==round||q.team!==win.team)continue;
+      const c=Object.values(q.a||{}).reduce((s,x)=>s+x,0);
+      if(!best||c>best.c||(c===best.c&&(q.ts||0)<(best.ts||0)))best={c,name:q.name,ts:q.ts}}
+    if(best&&best.c>0)mvp={name:best.name||'?',team:win.team,count:best.c};
+  }
+  G1.patch({result,mvp,showResult:true});
+  HIST.patch({list:((HIST.data&&HIST.data.list)||[]).concat([{round,ts:Date.now(),reason:g.reason,ranking:result,mvp}])});
+  META.patch({current:'g1'});
+}
+function hostTick(){
+  if(!S.adminOpen||!H.lock||!G1)return;
+  const now=Date.now();
+  if(now-H.hb>2000){H.hb=now;HB.patch({t:now})}
+  const g=G1get();
+  if(g.status==='ended'&&!g.result&&g.endedAt&&now-g.endedAt>1800){finalizeG1();return}
+  if(g.status!=='running')return;
+  const cfg=g.cfg;
+  if(now<(g.startsAt||0))return;
+  const m=MINI.data||{},miniActive=m.status&&m.status!=='none';
+  const br=g1Bricks();
+  let elim=(g.elim||[]).slice();
+  const newly=g.teams.filter(t=>!elim.includes(t)&&br[t]<=0);
+  if(newly.length){elim=elim.concat(newly);G1.patch({elim})}
+  const alive=g.teams.filter(t=>!elim.includes(t));
+  if(g.teams.length>=2&&alive.length<=1){endGame('survivor');return}
+  if(miniActive){hostMini(m,now,g);return}
+  if(now>=g.endsAt){endGame('time');return}
+  let tB=(g.tB||[]).slice(),tS=(g.tS||[]).slice(),pend=(g.pending||[]).slice(),ch=false;
+  alive.forEach(t=>{if(br[t]<cfg.th1&&!tB.includes(t)){tB.push(t);pend.push({k:'tap',team:t});ch=true}});
+  alive.forEach(t=>{if(br[t]<cfg.th2&&!tS.includes(t)){tS.push(t);pend.push({k:'super',team:t});ch=true}});
+  if(pend.length){
+    if(g.endsAt-now<12000){pend=[];ch=true}
+    else{
+      const it=pend.shift();ch=true;let ok=true;
+      if(it.team!=null){if(elim.includes(it.team))ok=false;if(it.k==='super'&&br[it.team]>=cfg.th2)ok=false}
+      if(ok&&startMini(it,now,alive)){G1.patch({tB,tS,pending:pend,pausedAt:now});return}
+    }
+  }
+  if(ch)G1.patch({tB,tS,pending:pend});
+}
+function startMini(it,now,alive){
+  const members={};let expected=0;
+  validPlayers().forEach(p=>{const t=+p.table;if(alive.includes(t)){members[t]=(members[t]||0)+1;expected++}});
+  if(!expected)return false;
+  const base={id:'m'+now,trigger:it.team,members,expected,t0:now};
+  if(it.k==='tap')MINI.replace({...base,status:'tap',startsAt:now+3000,openUntil:now+23000,hardEnd:now+39000});
+  else MINI.replace({...base,status:'super',startsAt:now+5000,hardEnd:now+5000+10000+4500});
+  return true;
+}
+function hostMini(m,now,g){
+  if(m.status==='tap'){
+    const rs=S.minir.filter(r=>r.miniId===m.id&&r.kind==='tap');
+    if(rs.length>=m.expected||now>=m.hardEnd){
+      const valid=rs.filter(r=>typeof r.ms==='number').sort((a,b)=>Math.abs(a.ms-10000)-Math.abs(b.ms-10000)||a.ts-b.ts);
+      let res;
+      if(!valid.length)res={none:true};
+      else{const w=valid[0],amt=rnd(g.cfg.bmin,g.cfg.bmax),adj=clone(G1get().adj||{});adj[w.team]=(adj[w.team]||0)+amt;G1.patch({adj});
+        res={winner:{name:w.name,team:w.team,ms:w.ms},amount:amt,top:valid.slice(0,5).map(r=>({name:r.name,team:r.team,ms:r.ms}))}}
+      MINI.patch({status:'result',kind:'tap',res,resultUntil:now+9000});
+    }
+  }else if(m.status==='super'){
+    const rs=S.minir.filter(r=>r.miniId===m.id&&r.kind==='super');
+    if((now>=m.startsAt+11500&&rs.length>=m.expected)||now>=m.hardEnd){
+      const rows=Object.keys(m.members).map(t=>{const total=rs.filter(r=>String(r.team)===t).reduce((s,r)=>s+(r.clicks||0),0);const mem=m.members[t];return {team:+t,total,mem,avg:total/mem}}).sort((a,b)=>a.avg-b.avg);
+      let res;
+      if(!rows.length)res={none:true};
+      else{const lows=rows.filter(r=>r.avg-rows[0].avg<1e-9),l=lows[rnd(0,lows.length-1)],amt=rnd(g.cfg.pmin,g.cfg.pmax),adj=clone(G1get().adj||{});adj[l.team]=(adj[l.team]||0)-amt;G1.patch({adj});
+        res={loser:{team:l.team,avg:l.avg},amount:amt,stats:rows}}
+      MINI.patch({status:'result',kind:'super',res,resultUntil:now+10000});
+    }
+  }else if(m.status==='result'){
+    if(now>=m.resultUntil){
+      const cur=G1get();
+      MINI.replace({status:'none'});
+      G1.patch({endsAt:cur.endsAt+(now-(cur.pausedAt||now)),pausedAt:null});
+    }
+  }
+}
+
+/* ---------- admin login ---------- */
+async function storedHash(){
+  try{const s=await S.db.doc('secure/admin').get();return (s.exists&&s.data().hash)||DEFAULT_HASH}catch(e){return DEFAULT_HASH}
+}
+async function adminLogin(){
+  if(S.canWrite===null&&!S.user){toast('無法判斷帳號權限')}
+  for(;;){
+    const r=await openModal({title:'後台登入',fields:[{type:'password',label:'後台密碼',ph:'請輸入密碼'}],ok:'登入',links:[{id:'forgot',text:'忘記密碼？'}],check:async v=>{
+      if(!S.canEdit)return '沒有後台權限。';
+      return pwHash(v[0])===(await storedHash())?null:'密碼錯誤';
+    }});
+    if(!r)return;
+    if(r.link==='forgot'){if(await superKeyFlow())return;continue}
+    enterAdmin();return;
+  }
+}
+async function superKeyFlow(){
+  const a=await openModal({title:'輸入 SuperKey',fields:[{type:'password',label:'SuperKey'}],ok:'驗證',check:async v=>{
+    if(!S.canEdit)return '沒有後台權限。';
+    return pwHash(v[0])===SUPER_HASH?null:'SuperKey 錯誤'}});
+  if(!a)return false;
+  const b=await openModal({title:'重新設定後台密碼',fields:[{type:'password',label:'新密碼（至少 4 碼）'},{type:'password',label:'再輸入一次'}],ok:'儲存並登入',check:async v=>{if(v[0].length<4)return '密碼至少 4 碼';if(v[0]!==v[1])return '兩次輸入不一致';return null}});
+  if(!b)return false;
+  await S.db.doc('secure/admin').set({hash:pwHash(b.values[0]),ts:Date.now()});
+  toast('密碼已重設');enterAdmin();return true;
+}
+function enterAdmin(){S.adminOpen=true;S.cfgInit=false;lockLoop();requestRender()}
+
+/* ---------- wiring ---------- */
+function wire(){
+  $('lgBtn').addEventListener('click',doRegister);
+  $('lgName').addEventListener('keydown',e=>{if(e.key==='Enter')doRegister()});
+  $('lgAdmin').addEventListener('click',adminLogin);
+  $('lgScreen').addEventListener('click',()=>{location.hash='#screen'});
+  $('sBack').addEventListener('click',()=>{location.hash='';requestRender()});
+  $('aTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.tab;requestRender()}});
+  $('vAdmin').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)adminAction(b).catch(err=>{console.error(err);toast('操作失敗：'+((err&&err.message)||err))})});
+  $('btnAtk').addEventListener('pointerdown',e=>{e.preventDefault();act('atk');e.currentTarget.classList.add('pop');setTimeout(()=>e.currentTarget&&e.currentTarget.classList.remove('pop'),90)});
+  $('btnBuild').addEventListener('pointerdown',e=>{e.preventDefault();act('build');e.currentTarget.classList.add('pop');setTimeout(()=>e.currentTarget&&e.currentTarget.classList.remove('pop'),90)});
+  $('pTargets').addEventListener('click',e=>{const b=e.target.closest('.tg');if(b){S.target=+b.dataset.t;requestRender()}});
+  $('tapBtn').addEventListener('pointerdown',e=>{e.preventDefault();tapPress()});
+  $('supBtn').addEventListener('pointerdown',e=>{e.preventDefault();superPress()});
+}
+
+init();
+})();
+</script>
+</body>
+</html>
