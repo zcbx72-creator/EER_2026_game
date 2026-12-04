@@ -178,6 +178,110 @@ table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-a
 .badge.off{background:var(--bad);color:var(--accent-ink)}
 .cfgf label{margin:6px 0 4px;font-size:13px}
 .cfgf input{padding:8px 10px;font-size:15px}
+
+/* ===== 遊戲二：鼓組接力 ===== */
+:root{--d0:#2f6bff;--d0i:#fff;--d1:#ffa51f;--d1i:#2b2118;--d2:#e5389a;--d2i:#fff;--ok2:#2f8f4e;--warn2:#8a5cf5}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--d0:#5b8bff;--d0i:#0c1230;--d1:#ffb23d;--d1i:#1a1a2e;--d2:#ff5cb4;--d2i:#2a0a1c;--ok2:#4cc47a;--warn2:#a98bff}
+}
+:root[data-theme="dark"]{--d0:#5b8bff;--d0i:#0c1230;--d1:#ffb23d;--d1i:#1a1a2e;--d2:#ff5cb4;--d2i:#2a0a1c;--ok2:#4cc47a;--warn2:#a98bff}
+
+.calbox{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg2);display:flex;flex-direction:column;gap:8px;align-items:center;font-size:14px}
+#ovCal .bigbtn{min-height:120px}
+.calpulse{width:90px;height:90px;border-radius:50%;background:var(--accent2);opacity:.25;transition:opacity .08s,transform .08s}
+.calpulse.on{opacity:1;transform:scale(1.15)}
+
+/* 手機 */
+.g2p{gap:10px}
+.g2top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.g2tabs{font-size:14px;color:var(--muted)}
+.g2banner{padding:10px 14px;border-radius:14px;background:var(--bg2);font-weight:700;text-align:center;line-height:1.45}
+.g2banner.me{background:var(--accent);color:var(--accent-ink)}
+.g2banner.next{background:var(--accent2);color:#2b2118}
+.g2msg{min-height:1.2em;font-size:clamp(26px,7vw,40px);font-weight:900;text-align:center;line-height:1.15}
+.g2msg.num{font-variant-numeric:tabular-nums}
+.g2fb{min-height:1.5em;text-align:center;font-weight:700;color:var(--muted);font-size:15px}
+.g2fb em{font-style:normal;color:var(--ink)}
+.g2pads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:auto;padding-top:6px}
+.g2pad{appearance:none;border:0;border-radius:22px;height:clamp(110px,21vh,190px);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .06s,filter .06s,opacity .15s}
+.g2pad svg{width:34%;max-width:54px;display:block}
+.g2pad .nm{font-size:20px;font-weight:900}
+.g2pad .kb{font-size:12px;opacity:.75}
+.g2pad.k0{background:var(--d0);color:var(--d0i)}
+.g2pad.k1{background:var(--d1);color:var(--d1i)}
+.g2pad.k2{background:var(--d2);color:var(--d2i)}
+.g2pad.off{opacity:.3;pointer-events:none}
+.g2pad.hit{transform:scale(.95);filter:brightness(1.18)}
+.pick-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bt{appearance:none;text-align:left;font:inherit;color:var(--ink);border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;touch-action:manipulation}
+.bt b{font-size:16px}
+.bt span{font-size:13px;color:var(--muted)}
+.bt .tag{display:inline-block;align-self:flex-start;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.bt.free:hover,.bt.free:active{border-color:var(--accent)}
+.bt.taken{opacity:.55;cursor:default}
+.bt.mine{border-color:var(--accent);background:var(--bg2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent);opacity:1}
+.bt.lock{cursor:default}
+.g2note{font-size:13px;color:var(--muted);line-height:1.55}
+
+/* 鼓譜格子（手機與公屏共用） */
+.g2bars{width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.g2bars.big{max-width:min(820px,100%,calc((100vh - 300px) * 1.3));min-width:300px;gap:14px}
+.g2cnt,.g2rows{display:grid;grid-template-columns:36px repeat(8,minmax(0,1fr));gap:4px}
+.g2bars.big .g2cnt,.g2bars.big .g2rows{grid-template-columns:64px repeat(8,minmax(0,1fr));gap:7px}
+.g2cnt{margin-bottom:3px;font-size:12px;text-align:center;color:var(--muted)}
+.g2cnt .bt{font-weight:900;color:var(--ink);font-size:13px}
+.g2bars.big .g2cnt{font-size:clamp(14px,1.6vw,22px)}
+.g2bars.big .g2cnt .bt{font-size:clamp(16px,1.8vw,26px)}
+.g2rl{font-size:11px;color:var(--muted);align-self:center;text-align:right;padding-right:4px;white-space:nowrap}
+.g2bars.big .g2rl{font-size:clamp(14px,1.5vw,22px)}
+.g2c{position:relative;aspect-ratio:1.15;border-radius:10px;border:2px solid transparent;background:var(--bg2);display:grid;place-items:center;transition:background .06s}
+.g2c .sym{width:56%;display:none}
+.g2c .sym svg{width:100%;display:block}
+.g2c.k0{--c:var(--d0);--on:var(--d0i)}
+.g2c.k1{--c:var(--d1);--on:var(--d1i)}
+.g2c.k2{--c:var(--d2);--on:var(--d2i)}
+.g2c.on{background:var(--card);border-color:var(--c);color:var(--c)}
+.g2c.on .sym{display:block}
+.g2c.now{background:color-mix(in srgb,var(--ink) 14%,var(--bg2))}
+.g2c.on.now{background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.g2c.lit{background:var(--c);color:var(--on)}
+.g2c.perfect{border-color:var(--ok2);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok2) 35%,transparent)}
+.g2c.good{border-color:var(--warn2);border-style:dashed;box-shadow:0 0 0 3px color-mix(in srgb,var(--warn2) 30%,transparent)}
+.g2c.miss{border-color:var(--bad);opacity:.6}
+.g2c .ring{position:absolute;inset:-3px;border:3px solid var(--ink);border-radius:13px;opacity:0;pointer-events:none;will-change:transform,opacity}
+.g2lap{text-align:center;font-size:13px;color:var(--muted);min-height:1.3em}
+.g2bars.big .g2lap{font-size:clamp(16px,1.8vw,26px)}
+
+/* 公屏 */
+.g2s{display:grid;grid-template-columns:minmax(320px,5fr) minmax(0,6fr);gap:24px;align-items:start}
+@media (max-width:900px){.g2s{grid-template-columns:1fr}}
+.g2sl{display:flex;flex-direction:column;gap:10px}
+.g2rank{position:relative;width:100%}
+.g2row{position:absolute;left:0;right:0;height:var(--rh,56px);padding:0 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;gap:12px;overflow:hidden;transition:top .8s cubic-bezier(.3,1.2,.4,1);box-shadow:var(--shadow)}
+.g2row .barbg{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--hc) 28%,transparent);transition:width .8s ease;z-index:0}
+.g2row>*{position:relative;z-index:1}
+.g2row .rk{font-size:clamp(18px,2.4vw,32px);font-weight:900;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
+.g2row .nm{font-weight:800;font-size:clamp(16px,2vw,28px);white-space:nowrap}
+.g2row .who{color:var(--muted);font-size:clamp(12px,1.4vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.g2row .sp{margin-left:auto}
+.g2row .chg{font-weight:900;font-size:clamp(14px,1.8vw,24px);min-width:2.4em;text-align:right}
+.g2row .chg.up{color:var(--good)}.g2row .chg.dn{color:var(--bad)}
+.g2row .dl{font-weight:900;font-size:clamp(14px,1.8vw,24px);color:var(--accent);min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+.g2row .tot{font-weight:900;font-size:clamp(20px,2.8vw,40px);min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+.g2row.flash{animation:g2flash 1s ease-out}
+@keyframes g2flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent2) 80%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.g2sr{display:flex;flex-direction:column;gap:12px;align-items:center}
+.g2phase{font-size:clamp(34px,5vw,72px);font-weight:900;text-align:center;line-height:1.1;min-height:1.1em}
+.g2phase.num{font-size:clamp(90px,14vw,200px)}
+.g2info{font-size:clamp(16px,2vw,28px);text-align:center;color:var(--muted)}
+.g2seal{font-size:clamp(18px,2.2vw,30px);font-weight:800;text-align:center;color:var(--accent)}
+.g2pickboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.g2pk{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.g2pk h4{margin:0 0 6px;font-size:20px}
+.g2pk .sl{display:flex;flex-wrap:wrap;gap:5px}
+.g2pk .sl span{border-radius:8px;background:var(--bg2);padding:3px 8px;font-size:13px}
+.g2pk .sl span.f{background:color-mix(in srgb,var(--good) 30%,var(--bg2));font-weight:700}
+.g2final{text-align:center;font-size:clamp(26px,4vw,56px);font-weight:900;color:var(--accent);margin:10px 0}
 </style>
 </head>
 <body>
@@ -206,6 +310,7 @@ table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-a
     <div class="pill" id="wTable"></div>
     <p id="wMsg" class="muted"></p>
     <p class="muted" style="font-size:13px">如需修改名稱，請洽管理者協助。</p>
+    <div class="calbox"><div id="calStatus"></div><button id="calBtn" class="btn">🎧 校正聲音延遲（約 10 秒）</button><div class="muted" style="font-size:12px">戴上比賽時會用的耳機再做一次，只要做一次。</div></div>
   </div>
 </section>
 
@@ -226,10 +331,40 @@ table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-a
   <div id="pEnd" class="card hide"></div>
 </section>
 
+<section id="vG2P" class="view g2p">
+  <div class="g2top"><div><div id="g2Who" class="pname"></div><div id="g2Sub" class="muted"></div></div></div>
+  <div id="g2Pick" class="hide">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div id="g2PickInfo" class="pname" style="font-size:16px"></div>
+      <div id="g2PickHint" class="g2note"></div>
+      <div id="g2PickList" class="pick-list"></div>
+      <div class="rowx" style="justify-content:space-between"><span id="g2Cal" class="muted" style="font-size:13px"></span><button id="g2CalBtn" class="btn sm">重新校正</button></div>
+    </div>
+  </div>
+  <div id="g2Run" class="hide" style="flex:1;flex-direction:column;gap:10px;display:flex">
+    <div id="g2Banner"></div>
+    <div id="g2Rk" class="g2note" style="text-align:center"></div>
+    <div id="g2Msg" class="g2msg"></div>
+    <div id="g2Bars" class="g2bars"></div>
+    <div id="g2Fb" class="g2fb"></div>
+    <button id="g2Sound" class="btn primary hide" style="width:100%">🔊 點一下啟用聲音（輪到你時才會出聲）</button>
+    <div id="g2Pads" class="g2pads">
+      <button class="g2pad k0 off" data-k="0" aria-label="大鼓"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg><span class="nm">大鼓</span><span class="kb">鍵盤 1 ／ J</span></button>
+      <button class="g2pad k1 off" data-k="1" aria-label="小鼓"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2" fill="currentColor"/></svg><span class="nm">小鼓</span><span class="kb">鍵盤 2 ／ K</span></button>
+      <button class="g2pad k2 off" data-k="2" aria-label="踩鑔"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 19.5H3Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nm">踩鑔</span><span class="kb">鍵盤 3 ／ L</span></button>
+    </div>
+  </div>
+  <div id="g2End" class="card hide"><div id="g2EndBody"></div></div>
+</section>
+
 <section id="vScreen" class="view screen">
-  <header class="shead"><div class="stitle" id="sTitle">🏰 互動小遊戲</div><div id="sInfo" class="sinfo"></div></header>
+  <header class="shead"><div class="stitle" id="sTitle">🏰 互動小遊戲</div><div id="sInfo" class="sinfo"></div><button id="sSound" class="btn sm hide">🔊 開啟聲音</button></header>
   <div id="sLobby"><div id="sTables" class="tgrid"></div></div>
   <div id="sG1" class="hide"><div id="sCastles" class="cgrid"></div><div id="sRank" class="srank hide" style="margin-top:16px"></div></div>
+  <div id="sG2" class="hide g2s">
+    <div class="g2sl"><div id="g2sSeal" class="g2seal hide"></div><div id="g2Rank" class="g2rank"></div><div id="g2sPick" class="g2pickboard hide"></div></div>
+    <div class="g2sr"><div id="g2sPhase" class="g2phase"></div><div id="g2sBars" class="g2bars big"></div><div id="g2sInfo" class="g2info"></div><div id="g2sFinal" class="g2final hide"></div></div>
+  </div>
   <div id="sOther" class="hide card center-text" style="font-size:32px;padding:50px"></div>
   <div style="margin-top:auto"><button id="sBack" class="link">返回登入頁</button></div>
   <div id="sOv" class="overlay"><div id="sOvBody" class="ovbox"></div></div>
@@ -303,7 +438,23 @@ table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-a
     <div class="card"><h3>即時狀況</h3><div id="g1Monitor" class="scroll-x" style="margin-top:8px"></div></div>
   </div>
 
-  <div class="tab" id="tab-g2"><div class="card" id="g2Panel"></div></div>
+  <div class="tab" id="tab-g2">
+    <div class="card">
+      <h3>🥁 遊戲二：鼓組接力</h3>
+      <div class="rowx" style="margin:10px 0"><span id="g2Badge" class="badge"></span><span id="g2Timer" class="muted"></span></div>
+      <div class="rowx">
+        <button class="btn" data-do="g2Open">① 開放選棒次</button>
+        <button class="btn" data-do="g2Fill">一鍵補齊棒次</button>
+        <button class="btn good" data-do="g2Start">② 遊戲開始</button>
+        <button class="btn danger" data-do="g2End">遊戲結束</button>
+        <button class="btn primary" data-do="g2Settle">③ 分數結算（揭曉）</button>
+        <button class="btn" data-do="g2Reset">重設</button>
+      </div>
+      <div class="rowx" style="margin-top:10px"><label style="margin:0">機器人桌數（測試用，下次「開放選棒次」時套用）</label><input id="g2Bots" type="number" min="0" max="10" value="0" style="width:90px"></div>
+      <p class="muted" style="font-size:13px">流程：開放選棒次 → 組員用手機選棒次（可「一鍵補齊」）→ 遊戲開始，自動跑完 10 題 → 結束後按「分數結算」揭曉名次。</p>
+    </div>
+    <div class="card"><h3>棒次與成績</h3><div id="g2Monitor" class="scroll-x" style="margin-top:8px"></div></div>
+  </div>
   <div class="tab" id="tab-g3"><div class="card" id="g3Panel"></div></div>
 
   <div class="tab" id="tab-settings">
@@ -339,6 +490,15 @@ table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-a
   <div id="ovRes" class="ovbox hide"><div id="ovResBody" class="ovbox"></div></div>
   <div id="ovSpec" class="ovbox hide"><div class="ovtitle">👀 觀戰中</div><div class="ovsub" id="specMsg"></div></div>
 </div>
+
+<div id="ovCal" class="overlay"><div class="ovbox">
+  <div class="ovtitle">🎧 校正聲音延遲</div>
+  <div class="ovsub">戴上比賽時會用的耳機（沒有就直接用手機），聽到「嗒」的聲音就點一下下面的大按鈕。</div>
+  <div id="calPulse" class="calpulse"></div>
+  <button id="calTap" class="bigbtn">點</button>
+  <div class="ovsub" id="calMsg"></div>
+  <button id="calCancel" class="btn">取消</button>
+</div></div>
 
 <div id="modalRoot"></div>
 
@@ -524,7 +684,7 @@ function getDeviceId(){
 }
 async function init(){
   show('vLoading');
-  S.deviceId=getDeviceId();
+  S.deviceId=getDeviceId();S.g2b={};S.g2r=[];
   const cfgv=FIREBASE_CONFIG;
   if(!cfgv||!cfgv.databaseURL||/貼上/.test(cfgv.databaseURL+cfgv.apiKey)){$('loadMsg').textContent='尚未設定 Firebase：請在 HTML 檔案中填入 FIREBASE_CONFIG。';return}
   if(!window.firebase){$('loadMsg').textContent='無法載入 Firebase 元件，請檢查網路連線。';return}
@@ -543,6 +703,8 @@ async function init(){
   S.db.collection('players').onSnapshot(q=>{S.players=q.docs.map(d=>({key:d.id,...d.data()}));S.loaded.players=1;requestRender()},e=>console.warn(e));
   S.db.collection('g1p').onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});S.g1p=o;requestRender()},e=>console.warn(e));
   S.db.collection('minir').onSnapshot(q=>{S.minir=q.docs.map(d=>({id:d.id,...d.data()}));requestRender()},e=>console.warn(e));
+  S.db.collection('g2b').onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});S.g2b=o;requestRender()},e=>console.warn(e));
+  S.db.collection('g2r').onSnapshot(q=>{S.g2r=q.docs.map(d=>({id:d.id,...d.data()}));requestRender()},e=>console.warn(e));
   setTimeout(()=>{S.ready=true;requestRender()},6000);
   const poll=setInterval(()=>{if(S.loaded.meta&&S.loaded.players&&S.loaded.g1){clearInterval(poll);S.ready=true;requestRender()}},100);
   wire();
@@ -570,13 +732,14 @@ function renderPlayer(){
   if(!me){show('vLogin');renderLogin();$('ovP').classList.remove('on');return}
   const g2=Gget('g2'),g3=Gget('g3');
   if(m.current==='g1'&&(g.status==='running'||g.status==='ended')){show('vG1P');renderG1P(me,g)}
-  else if((m.current==='g2'&&g2.status!=='idle')||(m.current==='g3'&&g3.status!=='idle')){
+  else if(m.current==='g2'&&g2.status!=='idle'){show('vG2P');$('ovP').classList.remove('on');renderG2P(me,g2)}
+  else if(m.current==='g3'&&g3.status!=='idle'){
     show('vOther');$('ovP').classList.remove('on');
     const gg=m.current==='g2'?g2:g3;
     setText($('oTitle'),(m.current==='g2'?'遊戲二':'遊戲三')+(gg.status==='running'?' 進行中':' 已結束'));
     setText($('oMsg'),'此遊戲內容開發中，敬請期待。');
   }else{
-    show('vWait');$('ovP').classList.remove('on');
+    show('vWait');$('ovP').classList.remove('on');setText($('calStatus'),'🎧 聲音校正：'+calText());
     setText($('wName'),me.name);setText($('wTable'),tName(me.table));
     const joined=validPlayers().length;
     setText($('wMsg'),(m.current==='g1'?'遊戲一即將開始，請準備！':'已登記完成，請等待主持人開始遊戲')+'（目前已有 '+joined+' 人加入）');
@@ -774,6 +937,7 @@ function superPress(){
   if(supPhase(m).p==='go'){U.clicks++;setText($('supMsg'),'點擊次數：'+U.clicks)}
 }
 function rafLoop(){
+  try{g2PlayerFrame();g2ScreenFrame()}catch(e){console.error(e)}
   if(T.state==='running')updateTapTime();
   const m=MINI.data;
   if(m&&m.status==='super'&&U.id===m.id&&$('ovP').classList.contains('on')){const me=myPlayer();if(me)updateSuperUI(m,+me.table,me)}
@@ -803,9 +967,11 @@ function resultHTML(m,myTeam){
 function renderScreen(){
   const m=meta(),g=G1get();
   const inG1=m.current==='g1'&&g.status!=='idle';
-  const gx=m.current==='g2'||m.current==='g3'?Gget(m.current):null;
+  const gx=m.current==='g3'?Gget(m.current):null;
   const inOther=gx&&gx.status!=='idle';
-  $('sLobby').classList.toggle('hide',inG1||inOther);
+  const g2s=Gget('g2'),inG2=m.current==='g2'&&g2s.status!=='idle';
+  $('sLobby').classList.toggle('hide',inG1||inOther||inG2);
+  $('sG2').classList.toggle('hide',!inG2);
   $('sG1').classList.toggle('hide',!inG1);
   $('sOther').classList.toggle('hide',!inOther);
   const joined=validPlayers();
@@ -817,6 +983,9 @@ function renderScreen(){
     if(g.status==='ended'&&g.showResult&&g.result){rk.classList.remove('hide');setHTML(rk,finalHTML(g,null))}
     else if(g.status==='ended'){rk.classList.remove('hide');setHTML(rk,'<h2>遊戲結束！等待結算…</h2>')}
     else rk.classList.add('hide');
+  }else if(inG2){
+    setText($('sTitle'),'🥁 鼓組接力');setText($('sInfo'),g2InfoText(g2s));
+    renderScreenG2(g2s);
   }else if(inOther){
     setText($('sTitle'),m.current==='g2'?'🎮 遊戲二':'🎮 遊戲三');setText($('sInfo'),'');
     setText($('sOther'),'此遊戲內容開發中');
@@ -905,7 +1074,8 @@ function renderAdmin(){
   setHTML($('g1Monitor'),html);
   const hl=((HIST.data&&HIST.data.list)||[]).slice().reverse();
   setHTML($('g1Hist'),hl.length?'<table class="t"><tr><th>場次</th><th>時間</th><th>冠軍</th><th>MVP</th><th>排名</th></tr>'+hl.map(h=>'<tr><td>第 '+h.round+' 場</td><td>'+new Date(h.ts).toLocaleTimeString('zh-TW')+'</td><td>'+(h.ranking[0]?tName(h.ranking[0].team):'-')+'</td><td>'+(h.mvp?esc(h.mvp.name)+'（'+h.mvp.count+' 下）':'-')+'</td><td>'+h.ranking.map(r=>tName(r.team)+(r.alive?'('+r.bricks+')':'(淪陷)')).join(' > ')+'</td></tr>').join('')+'</table>':'<p class="muted">尚無紀錄</p>');
-  ['g2','g3'].forEach(n=>{
+  renderAdminG2();
+  ['g3'].forEach(n=>{
     const gg=Gget(n);
     setHTML($(n+'Panel'),'<h3>🎮 遊戲'+(n==='g2'?'二':'三')+'</h3><p class="muted">遊戲內容尚未開發，目前提供開始／結束／結算控制，之後會接上。</p><div class="rowx"><span class="badge '+(gg.status==='running'?'on':(gg.status==='ended'?'off':''))+'">'+({idle:'尚未開始',running:'進行中',ended:'已結束'}[gg.status])+'</span><button class="btn good" data-do="gStart" data-g="'+n+'">遊戲開始</button><button class="btn danger" data-do="gEnd" data-g="'+n+'">遊戲結束</button><button class="btn primary" data-do="gSettle" data-g="'+n+'">分數結算</button></div>');
   });
@@ -953,6 +1123,7 @@ async function adminAction(el){
     case 'g1ManualTap':case 'g1ManualSuper':{
       const g=G1get();if(g.status!=='running'){toast('遊戲需在進行中');break}
       G1.patch({pending:(g.pending||[]).concat([{k:d==='g1ManualTap'?'tap':'super',team:null}])});toast('已加入事件佇列');break}
+    case 'g2Open':case 'g2Fill':case 'g2Start':case 'g2End':case 'g2Settle':case 'g2Reset':case 'g2Edit':await g2AdminAction(d,el);break;
     case 'gStart':GS[el.dataset.g].patch({status:'running',showResult:false});META.patch({current:el.dataset.g});break;
     case 'gEnd':GS[el.dataset.g].patch({status:'ended'});break;
     case 'gSettle':GS[el.dataset.g].patch({showResult:true});toast('已結算');break;
@@ -1007,6 +1178,7 @@ function hostTick(){
   if(!S.adminOpen||!H.lock||!G1)return;
   const now=Date.now();
   if(now-H.hb>2000){H.hb=now;HB.patch({t:now})}
+  try{g2Tick()}catch(e){console.error(e)}
   const g=G1get();
   if(g.status==='ended'&&!g.result&&g.endedAt&&now-g.endedAt>1800){finalizeG1();return}
   if(g.status!=='running')return;
@@ -1115,6 +1287,775 @@ function wire(){
   $('pTargets').addEventListener('click',e=>{const b=e.target.closest('.tg');if(b){S.target=+b.dataset.t;requestRender()}});
   $('tapBtn').addEventListener('pointerdown',e=>{e.preventDefault();tapPress()});
   $('supBtn').addEventListener('pointerdown',e=>{e.preventDefault();superPress()});
+  g2Wire();
+}
+
+
+/* ===================================================================
+   遊戲二：鼓組接力
+   - 10 題（搖滾 3、迪斯可 3、放克 3、混搭 1），每題由一位組員擔任「一棒」
+   - 後台為主持人：決定每題的起點時間；所有裝置依共用時鐘推算目前階段
+   - 示範聲音只由公屏播放；手機只在輪到的人手上出聲
+   =================================================================== */
+const G2_INST=['大鼓','小鼓','踩鑔'];
+const G2_ROWS=[2,1,0];                    // 由上到下：踩鑔、小鼓、大鼓
+const G2_BEAT=['1','&','2','&','3','&','4','&'];
+const G2_KEY=['k','s','h'];
+const g2rep=b=>[b,b];
+const G2_GEN=[
+ {name:'搖滾',qs:[
+  {title:'咚啪咚啪',bpm:80,tip:'只有大鼓和小鼓，輪流打。',bars:g2rep({h:'........',s:'..x...x.',k:'x...x...'})},
+  {title:'加上踩鑔',bpm:80,tip:'踩鑔補在每個空隙，每半拍都有一個音。',bars:g2rep({h:'.x.x.x.x',s:'..x...x.',k:'x...x...'})},
+  {title:'大鼓變化',bpm:85,tip:'第 3 拍連續兩下大鼓，踩鑔讓出那一格。',bars:g2rep({h:'.x.x...x',s:'..x...x.',k:'x...xx..'})}]},
+ {name:'迪斯可',qs:[
+  {title:'咚嘶咚嘶',bpm:90,tip:'大鼓在拍子上，踩鑔在拍子之間，兩個交替。',bars:g2rep({h:'.x.x.x.x',s:'........',k:'x.x.x.x.'})},
+  {title:'重音小鼓',bpm:90,tip:'大鼓不變，小鼓出現在第 2、4 拍的後半。',bars:g2rep({h:'.x...x..',s:'...x...x',k:'x.x.x.x.'})},
+  {title:'小節尾的過門',bpm:90,tip:'第二小節後半連續打小鼓。',bars:[{h:'.x...x..',s:'...x...x',k:'x.x.x.x.'},{h:'.x......',s:'...x.xxx',k:'x.x.x...'}]}]},
+ {name:'放克',qs:[
+  {title:'切分大鼓',bpm:80,tip:'大鼓不全在拍子上，第 2 拍的後半也有一下。',bars:g2rep({h:'........',s:'..x...x.',k:'x..x....'})},
+  {title:'加上踩鑔',bpm:80,tip:'大鼓的位置更靠後，踩鑔補在剩下的格子。',bars:g2rep({h:'.x..x..x',s:'..x...x.',k:'x..x.x..'})},
+  {title:'有空拍的變化',bpm:85,tip:'第二小節第 3 拍的前半是空的，別多按。',bars:[{h:'.x..x..x',s:'..x...x.',k:'x..x.x..'},{h:'.x...x..',s:'..x....x',k:'x..x..x.'}]}]}
+];
+const G2_Q=(()=>{
+  const out=[];
+  G2_GEN.forEach(g=>g.qs.forEach(sp=>out.push({genre:g.name,title:sp.title,bpm:sp.bpm,tip:sp.tip,pages:[[sp.bars[0],sp.bars[1]]],demoSteps:16,mult:1})));
+  out.push({genre:'混搭',title:'三種節奏大混搭',bpm:88,mult:3,demoSteps:32,
+    tip:'搖滾、迪斯可、放克、過門，四小節連著打，換拍型時別慌。',
+    pages:[[{h:'.x.x...x',s:'..x...x.',k:'x...xx..'},{h:'.x...x..',s:'...x...x',k:'x.x.x.x.'}],
+           [{h:'.x..x..x',s:'..x...x.',k:'x..x.x..'},{h:'.x.x....',s:'..x..xxx',k:'x...x...'}]]});
+  return out;
+})();
+const G2_LAST=G2_Q.length-1;
+function g2Shape(k){
+  if(k===0)return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>';
+  if(k===1)return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2" fill="currentColor"/></svg>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 19.5H3Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+}
+const g2Note=(q,page,s,k)=>q.pages[page][s>>3][G2_KEY[k]][s&7]==='x';
+function g2Events(q){
+  const ev=[];
+  for(let i=0;i<32;i++){const page=q.pages.length>1?(i>>4):0,s=i&15;for(let k=0;k<3;k++)if(g2Note(q,page,s,k))ev.push({i,k,res:null})}
+  return ev;
+}
+const G2get=()=>({status:'idle',showResult:false,round:0,n:0,qStart:0,tables:[],bots:[],bs:{},totals:{},sc:{},committed:-1,last:null,...((GS.g2&&GS.g2.data)||{})});
+const g2TN=t=>t>100?'🤖 機器人'+String.fromCharCode(64+t-100):tName(t);
+const g2Hue=t=>t>100?hue(t+20):hue(t);
+
+/* ---------- 時間軸 ---------- */
+const g2PlanCache={};
+function g2Plan(n){
+  if(g2PlanCache[n])return g2PlanCache[n];
+  const q=G2_Q[n],beat=60/q.bpm,step=beat/2;
+  const card=3.5,cd=3;
+  const tDemo=card+cd,tCount=tDemo+q.demoSteps*step,tPlay=tCount+4*beat,tPlayEnd=tPlay+32*step;
+  const collect=tPlayEnd+2.5,end=collect+(n===G2_LAST?4:6.5);
+  return g2PlanCache[n]={q,n,beat,step,card,cd,tDemo,tCount,tPlay,tPlayEnd,collect,end};
+}
+function g2Phase(g,nowMs){
+  const plan=g2Plan(g.n),el=(nowMs-g.qStart)/1000;
+  let ph='result';
+  if(el<plan.card)ph='card';else if(el<plan.tDemo)ph='cd';else if(el<plan.tCount)ph='demo';
+  else if(el<plan.tPlay)ph='count';else if(el<plan.tPlayEnd)ph='play';else if(el<plan.collect)ph='wait';
+  return {plan,el,ph};
+}
+
+/* ---------- 音訊 ---------- */
+const au=(()=>{
+  let ctx=null,master=null,noise=null;
+  const o={
+    get ctx(){return ctx},
+    running(){return !!ctx&&ctx.state==='running'},
+    now(){return ctx?ctx.currentTime:0},
+    ensure(){
+      if(!ctx){
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC)return false;
+        ctx=new AC();
+        master=ctx.createGain();master.gain.value=0.85;
+        const comp=ctx.createDynamicsCompressor();
+        master.connect(comp);comp.connect(ctx.destination);
+        noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*0.3),ctx.sampleRate);
+        const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+        try{ // 保活：極微弱的底噪，避免音訊裝置休眠而吃掉短促的聲音
+          const kb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),kd=kb.getChannelData(0);
+          for(let i=0;i<kd.length;i++)kd[i]=Math.random()*2-1;
+          const ks=ctx.createBufferSource();ks.buffer=kb;ks.loop=true;
+          const kg=ctx.createGain();kg.gain.value=0.0006;ks.connect(kg);kg.connect(ctx.destination);ks.start();
+        }catch(e){}
+      }
+      if(ctx.state!=='running'){try{ctx.resume()}catch(e){}}
+      return true;
+    },
+    voice(k,t,v){
+      if(!ctx)return;v=v==null?1:v;
+      const g=ctx.createGain();g.connect(master);
+      if(k===0){
+        const x=ctx.createOscillator();x.type='sine';
+        x.frequency.setValueAtTime(170,t);x.frequency.exponentialRampToValueAtTime(48,t+0.14);
+        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(1.0*v,t+0.005);g.gain.exponentialRampToValueAtTime(0.001,t+0.32);
+        x.connect(g);x.start(t);x.stop(t+0.35);
+      }else if(k===1){
+        const n=ctx.createBufferSource();n.buffer=noise;
+        const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=0.8;
+        n.connect(f);f.connect(g);
+        const x=ctx.createOscillator();x.type='triangle';
+        x.frequency.setValueAtTime(220,t);x.frequency.exponentialRampToValueAtTime(140,t+0.1);
+        const og=ctx.createGain();og.gain.value=0.5;x.connect(og);og.connect(g);
+        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.9*v,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+        n.start(t);n.stop(t+0.25);x.start(t);x.stop(t+0.25);
+      }else{
+        const n=ctx.createBufferSource();n.buffer=noise;
+        const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=7000;
+        const bp=ctx.createBiquadFilter();bp.type='peaking';bp.frequency.value=10000;bp.Q.value=1.2;bp.gain.value=6;
+        n.connect(hp);hp.connect(bp);bp.connect(g);
+        [2000,3050,4170,5380].forEach(fr=>{
+          const x=ctx.createOscillator();x.type='square';x.frequency.value=fr;
+          const og=ctx.createGain();og.gain.value=0.05;x.connect(og);og.connect(hp);x.start(t);x.stop(t+0.12);
+        });
+        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.9*v,t+0.002);g.gain.exponentialRampToValueAtTime(0.001,t+0.075);
+        n.start(t);n.stop(t+0.12);
+      }
+    },
+    tick(t,accent,vol){
+      if(!ctx)return;
+      const x=ctx.createOscillator();x.type='square';x.frequency.value=accent?2000:1400;
+      const g=ctx.createGain();
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16*vol,t+0.002);g.gain.exponentialRampToValueAtTime(0.0005,t+0.045);
+      x.connect(g);g.connect(master);x.start(t);x.stop(t+0.06);
+    }
+  };
+  return o;
+})();
+
+/* ---------- 聲音延遲校正（存在本機，登入時做一次） ---------- */
+let G2CAL=0;
+try{const v=localStorage.getItem('g2_cal');if(v!==null)G2CAL=parseInt(v,10)||0}catch(e){}
+const g2CalKnown=()=>{try{return localStorage.getItem('g2_cal')!==null}catch(e){return false}};
+let CALRUN=null;
+function calStart(){
+  if(!au.ensure()){toast('這個瀏覽器不支援音效');return}
+  const N=12,iv=0.65;
+  CALRUN={clicks:[],taps:[],done:false};
+  $('ovCal').classList.add('on');
+  setText($('calMsg'),'準備…聽到「嗒」就點一下');
+  $('calTap').disabled=false;
+  const go=()=>{
+    const c0=au.now(),p0=performance.now(),a0=c0+1.0;
+    for(let i=0;i<N;i++){au.tick(a0+i*iv,i%4===0,3.2);CALRUN.clicks.push(p0+(a0+i*iv-c0)*1000)}
+    CALRUN.p0=p0;CALRUN.end=p0+(a0+N*iv-c0)*1000+400;
+    CALRUN.timer=setInterval(calLoop,30);
+  };
+  if(au.running())go();else setTimeout(go,250);
+}
+function calLoop(){
+  if(!CALRUN)return;
+  const p=performance.now();
+  let near=-1;CALRUN.clicks.forEach((c,i)=>{if(p>=c-30&&p<c+130)near=i});
+  $('calPulse').classList.toggle('on',near>=0);
+  if(p>CALRUN.end)calFinish();
+}
+function calTap(ts){
+  if(!CALRUN||CALRUN.done)return;
+  CALRUN.taps.push(ts||performance.now());
+  $('calPulse').classList.add('on');
+}
+function calFinish(){
+  const R=CALRUN;if(!R||R.done)return;R.done=true;clearInterval(R.timer);
+  const offs=[];
+  R.taps.forEach(t=>{
+    let bi=-1,bd=1e9;R.clicks.forEach((c,i)=>{const d=Math.abs(t-c);if(d<bd){bd=d;bi=i}});
+    if(bi>=3&&bd<320)offs.push(t-R.clicks[bi]);
+  });
+  const close=()=>{$('ovCal').classList.remove('on');CALRUN=null;requestRender()};
+  if(offs.length<5){setText($('calMsg'),'點擊次數不夠，請再試一次');setTimeout(close,1600);return}
+  offs.sort((a,b)=>a-b);
+  const med=offs[Math.floor(offs.length/2)];
+  G2CAL=Math.max(-250,Math.min(250,Math.round(med)));
+  try{localStorage.setItem('g2_cal',String(G2CAL))}catch(e){}
+  setText($('calMsg'),'完成！你的補償值：'+(G2CAL>0?'+':'')+G2CAL+' ms');
+  toast('校正完成：'+(G2CAL>0?'+':'')+G2CAL+' ms');
+  setTimeout(close,1500);
+}
+function calCancel(){if(CALRUN){CALRUN.done=true;clearInterval(CALRUN.timer)}CALRUN=null;$('ovCal').classList.remove('on')}
+const calText=()=>g2CalKnown()?'已校正（'+(G2CAL>0?'+':'')+G2CAL+' ms）':'尚未校正';
+
+/* ---------- 鼓譜格子（手機與公屏共用） ---------- */
+function g2MakeGrid(root){
+  root.innerHTML='';
+  const o={root,cells:[],rings:[],cache:[],rc:[]};
+  for(let s=0;s<16;s++){o.cells.push([null,null,null]);o.rings.push([null,null,null]);o.cache.push(['','','']);o.rc.push(['','',''])}
+  for(let b=0;b<2;b++){
+    const bar=document.createElement('div');bar.className='g2bar';
+    let h='<div class="g2cnt"><span></span>'+G2_BEAT.map((x,j)=>'<span class="'+(j%2?'of':'bt')+'">'+x+'</span>').join('')+'</div><div class="g2rows">';
+    G2_ROWS.forEach(k=>{
+      h+='<div class="g2rl">'+G2_INST[k]+'</div>';
+      for(let c=0;c<8;c++){const s=b*8+c;h+='<div class="g2c" data-s="'+s+'" data-k="'+k+'"><span class="sym">'+g2Shape(k)+'</span><span class="ring"></span></div>'}
+    });
+    bar.innerHTML=h+'</div>';root.appendChild(bar);
+  }
+  root.querySelectorAll('.g2c').forEach(el=>{const s=+el.dataset.s,k=+el.dataset.k;o.cells[s][k]=el;o.rings[s][k]=el.querySelector('.ring')});
+  o.lap=document.createElement('div');o.lap.className='g2lap';root.appendChild(o.lap);
+  return o;
+}
+/* p:{page,col,lit(s,k),res(s,k),ring(s,k),lapText} */
+function g2Paint(o,q,p){
+  for(let s=0;s<16;s++)for(let k=0;k<3;k++){
+    const on=!!q&&g2Note(q,p.page||0,s,k);
+    let c='g2c k'+k+(on?' on':'');
+    if(s===p.col)c+=' now';
+    if(on){const r=p.res&&p.res(s,k);if(r)c+=' '+r;else if(p.lit&&p.lit(s,k))c+=' lit'}
+    if(o.cache[s][k]!==c){o.cache[s][k]=c;o.cells[s][k].className=c}
+    let rv='';
+    if(on&&p.ring){const v=p.ring(s,k);if(v!=null)rv=v.toFixed(2)}
+    if(o.rc[s][k]!==rv){
+      o.rc[s][k]=rv;const r=o.rings[s][k];
+      if(rv===''){r.style.opacity='0'}else{r.style.opacity='0.9';r.style.transform='scale('+rv+')'}
+    }
+  }
+  setText(o.lap,p.lapText||'');
+}
+/* 依時間算出格子要怎麼畫（展示用，不含判定） */
+function g2TimelineView(q,plan,el,ph){
+  const out={page:0,col:-1,lapText:'',lit:null,half:0};
+  const multi=q.pages.length>1;
+  if(ph==='demo'){
+    const x=Math.round((el-plan.tDemo)/plan.step);
+    const half=Math.max(0,Math.min(1,x>>4));
+    if(x>=0&&x<q.demoSteps)out.col=x&15;
+    out.page=multi?half:0;out.half=half;
+    out.lit=(s,k)=>{
+      const i=(multi?half:0)*16+s;
+      const ts=plan.tDemo+i*plan.step;
+      return i<q.demoSteps&&el>=ts&&el<ts+Math.min(0.24,plan.step*0.8);
+    };
+    out.lapText=multi?'示範　第 '+(half+1)+' 頁 / 2':'示範';
+  }else if(ph==='play'||ph==='wait'){
+    const x=Math.max(0,Math.min(31,Math.round((el-plan.tPlay)/plan.step)));
+    const half=ph==='wait'?1:(x>>4);
+    out.page=multi?half:0;out.half=half;
+    out.col=(ph==='play'&&el>=plan.tPlay-plan.step*0.5)?(x&15):-1;
+    out.lapText=multi?'第 '+(half+1)+' 頁 / 2':'第 '+(half+1)+' 圈 / 2';
+  }
+  return out;
+}
+
+/* ---------- 棒次 ---------- */
+const g2Doc=(t,slot)=>{const d=S.g2b[t+'_'+slot];return d&&d.round===G2get().round?d:null};
+function g2TableInfo(t){
+  const members=validPlayers().filter(p=>+p.table===t);
+  const counts={};members.forEach(p=>{counts[p.deviceId]=0});
+  let filled=0;
+  for(let s=1;s<=10;s++){const d=g2Doc(t,s);if(d){filled++;if(counts[d.deviceId]!==undefined)counts[d.deviceId]++}}
+  const vals=members.map(p=>counts[p.deviceId]);
+  return {members,counts,filled,min:vals.length?Math.min(...vals):0};
+}
+async function g2Claim(slot){
+  const me=myPlayer(),g=G2get();
+  if(!me||g.status!=='pick')return;
+  const t=+me.table,info=g2TableInfo(t);
+  if(g2Doc(t,slot)){toast('這一棒已經被選走了');return}
+  if((info.counts[S.deviceId]||0)!==info.min){toast('要等本組每個人都選過一棒，才能再選');return}
+  au.ensure();
+  try{
+    const ok=await S.db.doc('g2b/'+t+'_'+slot).claim({round:g.round,table:t,slot,key:me.key,name:me.name,deviceId:S.deviceId,ts:Date.now()});
+    if(!ok)toast('慢了一步，這一棒被別人選走了');
+  }catch(e){toast('選棒失敗：'+((e&&e.message)||e))}
+}
+async function g2Release(slot){
+  const me=myPlayer(),g=G2get();
+  if(!me||g.status!=='pick')return;
+  const d=g2Doc(+me.table,slot);
+  if(d&&d.deviceId===S.deviceId){try{await S.db.doc('g2b/'+me.table+'_'+slot).delete()}catch(e){toast('操作失敗')}}
+}
+const g2Ranks=(tabs,tot)=>{
+  const arr=tabs.slice().sort((a,b)=>(tot[b]||0)-(tot[a]||0)||a-b),out={};
+  arr.forEach((t,i)=>{out[t]=(i>0&&(tot[t]||0)===(tot[arr[i-1]]||0))?out[arr[i-1]]:i+1});
+  return out;
+};
+const g2Sealed=g=>g.status==='ended'?!g.showResult:(g.status==='running'&&g.n===G2_LAST);
+
+/* ---------- 手機：主畫面 ---------- */
+const G2P={grid:null};
+let J=null;   // 輪到我時的判定狀態
+function renderG2P(me,g){
+  const t=+me.table;
+  setText($('g2Who'),tName(t)+' · '+me.name);
+  $('g2Pick').classList.toggle('hide',g.status!=='pick');
+  $('g2Run').classList.toggle('hide',g.status!=='running');
+  $('g2End').classList.toggle('hide',g.status!=='ended');
+  setText($('g2Cal'),'🎧 聲音校正：'+calText());
+  if(g.status==='pick')renderG2Pick(me,g);
+  else if(g.status==='running')renderG2Run(me,g);
+  else renderG2End(me,g);
+}
+function renderG2Pick(me,g){
+  const t=+me.table,info=g2TableInfo(t),mine=info.counts[S.deviceId]||0;
+  setText($('g2Sub'),'選棒次');
+  const can=mine===info.min&&info.filled<10;
+  let hint;
+  if(info.filled>=10)hint='棒次全部選定了，請等主持人開始比賽。';
+  else if(can)hint=mine?'輪到第二輪：再選一棒吧！':'點下面的棒次，選一棒你想打的題目。';
+  else hint='先等本組每個人都選過一棒，才能再選。（目前還有 '+info.members.filter(p=>(info.counts[p.deviceId]||0)===info.min).length+' 位組員還沒選到下一棒）';
+  const slots=[];
+  for(let s=1;s<=10;s++){
+    const q=G2_Q[s-1],d=g2Doc(t,s),isMine=d&&d.deviceId===S.deviceId;
+    const cls=d?(isMine?'mine':'taken'):(can?'free':'free lock');
+    slots.push('<button class="bt '+cls+'" data-slot="'+s+'"><b>第 '+s+' 棒'+(s===10?' <span class="tag">300 分</span>':'')+'</b><span>'+esc(q.genre)+'・'+esc(q.title)+'</span><span>'+q.bpm+' BPM'+(d?' · '+esc(d.name)+(isMine?'（點可放掉）':''):'')+'</span></button>');
+  }
+  setHTML($('g2PickList'),slots.join(''));
+  setText($('g2PickInfo'),'本組 '+info.members.length+' 人，已選 '+info.filled+' / 10 棒；你選了 '+mine+' 棒');
+  setText($('g2PickHint'),hint);
+}
+function g2HolderOf(t,n){return g2Doc(t,n+1)}
+function g2MyNext(t,n){ // 我下一個要打的題號（不含目前這題）
+  for(let s=n+1;s<=G2_LAST;s++){const d=g2Doc(t,s+1);if(d&&d.deviceId===S.deviceId)return s}
+  return -1;
+}
+function renderG2Run(me,g){
+  const t=+me.table;
+  if(!G2_Q[g.n])return;
+  const now=syncNow(),{plan,ph}=g2Phase(g,now),q=plan.q;
+  setText($('g2Sub'),'第 '+(g.n+1)+' / 10 題　'+q.genre+'・'+q.title);
+  const hd=g2HolderOf(t,g.n),amHolder=!!hd&&hd.deviceId===S.deviceId;
+  const nextMine=g2MyNext(t,g.n);
+  let ban='',cls='g2banner';
+  if(amHolder){
+    if(ph==='result'||ph==='wait'){ban='你的這棒結束了'}
+    else{ban='🎯 輪到你了！第 '+(g.n+1)+' 棒';cls+=' me'}
+  }else{
+    ban=hd?esc(hd.name)+' 正在打第 '+(g.n+1)+' 題':'這一棒沒有人上場';
+    if(nextMine===g.n+1&&(ph==='wait'||ph==='result')){ban='⚡ 下一題換你！請準備';cls+=' next'}
+    else if(nextMine>=0)ban+='　（你是第 '+(nextMine+1)+' 棒，還有 '+(nextMine-g.n)+' 題）';
+    else{let has=false;for(let s=1;s<=10;s++){const d=g2Doc(t,s);if(d&&d.deviceId===S.deviceId)has=true}ban+=has?'　（你的棒次都打完了）':'　（你這場沒有棒次，幫組員加油！）'}
+  }
+  setHTML($('g2Banner'),'<div class="'+cls+'">'+ban+'</div>');
+  // 排名
+  const tabs=g.tables||[],rk=g2Ranks(tabs,g.totals||{});
+  let info;
+  if(g2Sealed(g))info='🔒 最終題，榜單封存中';
+  else info=tabs.includes(t)?'本組目前第 '+rk[t]+' 名（共 '+tabs.length+' 組）　總分 '+((g.totals&&g.totals[t])||0):'';
+  setText($('g2Rk'),info);
+  // 成績回饋（結果階段）
+  if(ph==='result'&&g.last&&g.last.n===g.n){
+    const d=g.last.det&&g.last.det[t];
+    setHTML($('g2Fb'),d?'本組這題 <em>+'+g.last.delta[t]+'</em>（'+esc(d.name)+'）':'');
+  }else if(ph==='card'||ph==='cd'||ph==='demo'||ph==='count')setHTML($('g2Fb'),'');
+  // 需要啟用聲音？
+  const need=amHolder&&!au.running()&&(ph==='card'||ph==='cd'||ph==='demo'||ph==='count');
+  $('g2Sound').classList.toggle('hide',!need);
+}
+function renderG2End(me,g){
+  setText($('g2Sub'),'比賽結束');
+  const tabs=g.tables||[];
+  if(!g.showResult){setHTML($('g2EndBody'),'<h3 style="text-align:center">比賽結束！</h3><p class="muted center-text">等待主持人公布結果…</p>');return}
+  const done=syncNow()>=(g.revealAt||0)+g2RevealMs(tabs.length);
+  if(!done){setHTML($('g2EndBody'),'<h3 style="text-align:center">🥁 結果揭曉中…</h3><p class="muted center-text">請看大螢幕！</p>');return}
+  const rk=g2Ranks(tabs,g.totals||{}),t=+myPlayer().table;
+  const order=tabs.slice().sort((a,b)=>rk[a]-rk[b]||a-b);
+  let h='<h3 class="fh">🏆 冠軍：'+g2TN(order[0])+'</h3>';
+  if(g.mvp)h+='<div class="mvp">⭐ 最佳演奏：<b>'+esc(g.mvp.name)+'</b>（'+g2TN(g.mvp.table)+'），第 '+(g.mvp.n+1)+' 題 '+g.mvp.score+' 分</div>';
+  h+='<ul class="rank">'+order.map(x=>'<li class="'+(x===t?'me':'')+'"><b>'+(['🥇','🥈','🥉'][rk[x]-1]||('#'+rk[x]))+'</b>'+g2TN(x)+'<span class="r">'+((g.totals&&g.totals[x])||0)+' 分</span></li>').join('')+'</ul>';
+  setHTML($('g2EndBody'),h);
+}
+const g2RevealMs=n=>(n+1)*1500+1500;
+
+/* ---------- 手機：每一格的動畫與判定 ---------- */
+function g2Setup(g,plan){
+  const key=g.round+'_'+g.n;
+  if(J&&J.key===key)return;
+  const sn=syncNow(),pn=performance.now(),stepMs=plan.step*1000;
+  J={key,round:g.round,n:g.n,perf0:pn+(g.qStart+plan.tPlay*1000-sn),stepMs,
+     perfMs:Math.min(130,stepMs*0.3),goodMs:Math.min(250,stepMs*0.46),
+     events:g2Events(plan.q),stray:0,sent:false,ticks:false,combo:0};
+}
+function g2SchedTicks(plan){
+  if(!J||J.ticks||!au.running())return;
+  J.ticks=true;
+  const aPlay0=au.now()+(J.perf0-performance.now())/1000,b=plan.beat,nw=au.now();
+  for(let j=0;j<4;j++){const t=aPlay0-(4-j)*b;if(t>nw)au.tick(t,j===0,1)}
+  for(let j=0;j<16;j++){const t=aPlay0+j*b;if(t>nw)au.tick(t,j%4===0,0.45)}
+}
+function g2Judge(k,ts){
+  if(!J||J.sent)return;
+  const rel=(ts||performance.now())-G2CAL-J.perf0;
+  if(rel<-J.goodMs-150)return;
+  let best=null,bd=1e9;
+  for(const e of J.events){
+    if(e.k!==k||e.res)continue;
+    const d=rel-e.i*J.stepMs,ad=Math.abs(d);
+    if(ad<=J.goodMs&&ad<bd){bd=ad;best=e;best.tmp=d}
+  }
+  if(!best){J.stray++;J.combo=0;g2Fb('<em>多按了</em>（'+G2_INST[k]+'）');return}
+  best.res={type:bd<=J.perfMs?'perfect':'good',dt:Math.round(best.tmp)};
+  J.combo++;
+  g2Fb(best.res.type==='perfect'?'<em>準！</em>':'<em>'+(best.res.dt<0?'稍早':'稍晚')+'</em> '+Math.abs(best.res.dt)+' ms');
+}
+function g2Fb(h){setHTML($('g2Fb'),h)}
+async function g2Finish(g,me,plan){
+  if(!J||J.sent)return;
+  J.sent=true;
+  J.events.forEach(e=>{if(!e.res)e.res={type:'miss',dt:0}});
+  const total=J.events.length,perfect=J.events.filter(e=>e.res.type==='perfect').length,good=J.events.filter(e=>e.res.type==='good').length,miss=total-perfect-good;
+  const acc=Math.max(0,Math.min(1,(perfect+0.6*good-0.3*J.stray)/total));
+  const score=Math.round(acc*100*plan.q.mult);
+  J.score=score;J.sum={perfect,good,miss,stray:J.stray};
+  g2Fb('<em>你這棒：'+score+' 分</em>　準 '+perfect+'　稍偏 '+good+'　漏 '+miss+(J.stray?'　多按 '+J.stray:''));
+  const payload={round:g.round,n:g.n,table:+me.table,name:me.name,deviceId:S.deviceId,score,perfect,good,miss,stray:J.stray,ts:Date.now()};
+  const ref=S.db.doc('g2r/'+g.round+'_'+g.n+'_'+me.table);
+  try{await ref.set(payload)}catch(e){try{await ref.set(payload)}catch(e2){toast('成績送出失敗')}}
+}
+function g2PlayerFrame(){
+  if(!$('vG2P').classList.contains('on'))return;
+  const me=myPlayer(),g=G2get();
+  if(!me||g.status!=='running'||!G2_Q[g.n])return;
+  if(!G2P.grid)G2P.grid=g2MakeGrid($('g2Bars'));
+  const now=syncNow(),{plan,el,ph}=g2Phase(g,now),q=plan.q;
+  const hd=g2HolderOf(+me.table,g.n),amHolder=!!hd&&hd.deviceId===S.deviceId;
+  if(amHolder&&(ph==='card'||ph==='cd'||ph==='demo'||ph==='count'||ph==='play'))g2Setup(g,plan);
+  if(!amHolder&&J&&J.key!==g.round+'_'+g.n)J=null;
+  if(amHolder&&J&&J.key===g.round+'_'+g.n){
+    // 共用時鐘剛載入時可能還不準：在演奏開始前持續重新對時，演奏開始後才固定
+    if(ph==='card'||ph==='cd'||ph==='demo')J.perf0=performance.now()+(g.qStart+plan.tPlay*1000-syncNow());
+    if(ph==='demo'||ph==='count'||ph==='play')g2SchedTicks(plan);
+    const rel=performance.now()-J.perf0;
+    if(ph==='play'||ph==='wait'||ph==='result'){
+      J.events.forEach(e=>{if(!e.res&&rel>e.i*J.stepMs+J.goodMs){e.res={type:'miss',dt:0};J.combo=0}});
+    }
+    if((ph==='wait'||ph==='result')&&!J.sent)g2Finish(g,me,plan);
+  }else if(!amHolder&&ph==='play')setHTML($('g2Fb'),'');
+  // 中間大字
+  let msg='',num=false;
+  const cdLeft=Math.ceil(plan.tDemo-el);
+  if(ph==='card'){msg=q.genre+'　第 '+(g.n+1)+' 題'}
+  else if(ph==='cd'){msg=String(Math.max(1,cdLeft));num=true}
+  else if(ph==='demo'){msg='聽示範（看大螢幕）'}
+  else if(ph==='count'){msg=String(Math.min(4,Math.floor((el-plan.tCount)/plan.beat)+1));num=true}
+  else if(ph==='play'){msg=amHolder?'':'演奏中'}
+  else if(ph==='wait'){msg='結算中…'}
+  else{const d=g.last&&g.last.n===g.n?g.last.delta[+me.table]:null;msg=d!=null?'+'+d:''}
+  const m=$('g2Msg');setText(m,msg);m.classList.toggle('num',num);
+  // 格子
+  const tv=g2TimelineView(q,plan,el,ph);
+  let resFn=null,ringFn=null;
+  if(amHolder&&J&&J.key===g.round+'_'+g.n&&(ph==='play'||ph==='wait'||ph==='result')){
+    const half=ph==='play'?(tv.half||0):1;
+    const idx={};J.events.forEach(e=>{idx[e.i+'_'+e.k]=e});
+    resFn=(s,k)=>{const e=idx[(half*16+s)+'_'+k];return e&&e.res?e.res.type:null};
+    if(ph==='play'){
+      const rel=performance.now()-J.perf0;
+      ringFn=(s,k)=>{
+        const e=idx[(half*16+s)+'_'+k];if(!e||e.res)return null;
+        const p=(e.i*J.stepMs-rel)/J.stepMs;
+        return (p<=1&&p>=-(J.goodMs/J.stepMs))?1+1.1*Math.max(0,Math.min(1,p)):null;
+      };
+    }
+  }
+  g2Paint(G2P.grid,q,{page:tv.page,col:tv.col,lit:tv.lit,res:resFn,ring:ringFn,lapText:tv.lapText});
+  // 鼓
+  const on=amHolder&&(ph==='count'||ph==='play');
+  document.querySelectorAll('#g2Pads .g2pad').forEach(b=>b.classList.toggle('off',!on));
+}
+function g2Press(k,ts){
+  const g=G2get();
+  au.ensure();
+  const padEl=document.querySelector('#g2Pads .g2pad[data-k="'+k+'"]');
+  if(padEl){padEl.classList.add('hit');setTimeout(()=>padEl.classList.remove('hit'),110)}
+  au.voice(k,au.now());
+  if(g.status==='running')g2Judge(k,ts);
+}
+function g2EvTime(e){const t=(e&&e.timeStamp)||0,p=performance.now();return (t>0&&Math.abs(t-p)<1500)?t:p}
+function g2Wire(){
+  $('calBtn').addEventListener('click',calStart);
+  $('g2CalBtn').addEventListener('click',calStart);
+  $('calCancel').addEventListener('click',calCancel);
+  $('calTap').addEventListener('pointerdown',e=>{e.preventDefault();calTap(g2EvTime(e))});
+  $('g2Sound').addEventListener('click',()=>{au.ensure();requestRender()});
+  $('g2Pads').addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.g2pad');if(!b||b.classList.contains('off'))return;
+    e.preventDefault();g2Press(+b.dataset.k,g2EvTime(e));
+  });
+  $('g2PickList').addEventListener('click',e=>{
+    const b=e.target.closest('.bt');if(!b)return;
+    const slot=+b.dataset.slot,me=myPlayer();if(!me)return;
+    const d=g2Doc(+me.table,slot);
+    if(d&&d.deviceId===S.deviceId)g2Release(slot);else if(!d)g2Claim(slot);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(!$('vG2P').classList.contains('on')||CALRUN)return;
+    if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    const k={'1':0,'2':1,'3':2,'j':0,'k':1,'l':2}[e.key.toLowerCase()];
+    if(k===undefined)return;
+    const off=document.querySelector('#g2Pads .g2pad[data-k="'+k+'"]').classList.contains('off');
+    if(!off){e.preventDefault();g2Press(k,performance.now())}
+  });
+  $('sSound').addEventListener('click',()=>{au.ensure();requestRender()});
+}
+
+/* ---------- 主持人（後台）邏輯 ---------- */
+const realTables=()=>Array.from({length:meta().tables},(_,i)=>i+1).filter(t=>validPlayers().some(p=>+p.table===t));
+function g2Tick(){
+  if(!GS.g2)return;
+  const g=G2get();
+  if(g.status!=='running'||!G2_Q[g.n])return;
+  const now=Date.now(),plan=g2Plan(g.n),el=(now-g.qStart)/1000;
+  if(g.committed!==g.n&&el>=plan.collect){g2Commit(g,plan);return}
+  if(g.committed===g.n&&el>=plan.end){
+    if(g.n>=G2_LAST)GS.g2.patch({status:'ended',endedAt:now});
+    else GS.g2.patch({n:g.n+1,qStart:g.qStart+Math.round(plan.end*1000)});
+  }
+}
+function g2Commit(g,plan){
+  const n=g.n,q=plan.q,tabs=g.tables||[];
+  const rs=S.g2r.filter(r=>r.round===g.round&&r.n===n);
+  const tot0={...(g.totals||{})},delta={},det={};
+  tabs.forEach(t=>{
+    const r=rs.find(x=>+x.table===t);
+    if(r){delta[t]=r.score;det[t]={name:r.name,score:r.score,perfect:r.perfect,good:r.good,miss:r.miss}}
+    else if(t>100){
+      const sk=(g.bs&&g.bs[t])||0.75,acc=Math.max(0.2,Math.min(1,sk+(Math.random()-0.5)*0.26));
+      const sc=Math.round(acc*100*q.mult);delta[t]=sc;det[t]={name:'🤖',score:sc};
+    }else{
+      const b=g2Doc(t,n+1);delta[t]=0;det[t]={name:b?b.name:'（無人）',score:0,none:true};
+    }
+  });
+  const tot1={};tabs.forEach(t=>{tot1[t]=(tot0[t]||0)+delta[t]});
+  GS.g2.patch({totals:tot1,sc:{...(g.sc||{}),[n]:delta},committed:n,
+    last:{n,delta,det,rankPrev:g2Ranks(tabs,tot0),rankNow:g2Ranks(tabs,tot1)}});
+}
+async function g2ClearDocs(){
+  for(const k of Object.keys(S.g2b))await S.db.doc('g2b/'+k).delete();
+  for(const r of S.g2r)await S.db.doc('g2r/'+r.id).delete();
+}
+async function g2Open(){
+  const g=G2get();
+  if(g.status==='running'&&!await askConfirm('遊戲二正在進行中，確定要重新開始嗎？','重新開始'))return;
+  await g2ClearDocs();
+  const nb=Math.max(0,Math.min(10,parseInt($('g2Bots').value,10)||0));
+  const bots=Array.from({length:nb},(_,i)=>101+i),bs={};
+  bots.forEach(b=>{bs[b]=Math.round((0.55+Math.random()*0.4)*100)/100});
+  GS.g2.replace({status:'pick',showResult:false,round:(g.round||0)+1,n:0,qStart:0,tables:realTables().concat(bots),bots,bs,totals:{},sc:{},committed:-1,last:null});
+  META.patch({current:'g2'});toast('已開放選棒次');
+}
+async function g2Fill(){
+  const g=G2get();if(g.status!=='pick'){toast('請先「開放選棒次」');return}
+  let cnt=0;
+  for(const t of realTables()){
+    const info=g2TableInfo(t);if(!info.members.length)continue;
+    const counts={...info.counts};
+    for(let s=1;s<=10;s++){
+      if(g2Doc(t,s))continue;
+      const mem=info.members.slice().sort((a,b)=>(counts[a.deviceId]-counts[b.deviceId])||((a.ts||0)-(b.ts||0)))[0];
+      counts[mem.deviceId]++;
+      await S.db.doc('g2b/'+t+'_'+s).set({round:g.round,table:t,slot:s,key:mem.key,name:mem.name,deviceId:mem.deviceId,ts:Date.now(),auto:true});cnt++;
+    }
+  }
+  toast('已補齊 '+cnt+' 個棒次');
+}
+async function g2Start(){
+  const g=G2get();if(g.status!=='pick'){toast('請先「開放選棒次」');return}
+  const real=realTables(),tables=real.concat(g.bots||[]);
+  if(!tables.length){toast('目前沒有任何玩家或機器人');return}
+  const lack=real.filter(t=>g2TableInfo(t).filled<10);
+  if(lack.length&&!await askConfirm(lack.map(tName).join('、')+' 的棒次還沒選滿，空缺的題目會是 0 分。仍要開始嗎？（可先按「一鍵補齊」）','開始'))return;
+  const now=Date.now();HB.patch({t:now});H.hb=now;
+  GS.g2.patch({status:'running',tables,n:0,qStart:now+2500,committed:-1,totals:{},sc:{},last:null,showResult:false});
+  META.patch({current:'g2'});toast('比賽開始！');
+}
+function g2Settle(){
+  const g=G2get();
+  if(g.status!=='ended'){toast('請等比賽結束（或先按「遊戲結束」）');return}
+  let mvp=null;
+  S.g2r.filter(r=>r.round===g.round&&G2_Q[r.n]).forEach(r=>{
+    const a=r.score/G2_Q[r.n].mult;
+    if(!mvp||a>mvp.a||(a===mvp.a&&r.ts<mvp.ts))mvp={a,name:r.name,table:r.table,n:r.n,score:r.score,ts:r.ts};
+  });
+  GS.g2.patch({showResult:true,revealAt:Date.now()+500,mvp});
+  META.patch({current:'g2'});toast('開始揭曉');
+}
+async function g2Edit(t){
+  const g=G2get(),members=validPlayers().filter(p=>+p.table===t);
+  if(!members.length){toast('這一桌沒有玩家');return}
+  const r=await openModal({title:tName(t)+'　調整棒次',fields:[
+    {type:'select',label:'棒次',options:Array.from({length:10},(_,i)=>String(i+1)),fmt:o=>'第 '+o+' 棒：'+G2_Q[o-1].title},
+    {type:'select',label:'負責人',options:['0'].concat(members.map(p=>p.key)),fmt:o=>o==='0'?'（清空這一棒）':members.find(p=>p.key===o).name}],ok:'儲存'});
+  if(!r)return;
+  const slot=+r.values[0],pk=r.values[1],ref=S.db.doc('g2b/'+t+'_'+slot);
+  if(pk==='0')await ref.delete();
+  else{const p=members.find(x=>x.key===pk);await ref.set({round:g.round,table:t,slot,key:p.key,name:p.name,deviceId:p.deviceId,ts:Date.now(),auto:true})}
+  toast('已更新');
+}
+async function g2AdminAction(d,el){
+  const g=G2get();
+  switch(d){
+    case 'g2Open':await g2Open();break;
+    case 'g2Fill':await g2Fill();break;
+    case 'g2Start':await g2Start();break;
+    case 'g2End':
+      if(g.status!=='running'){toast('遊戲不在進行中');break}
+      if(await askConfirm('確定要結束遊戲二？','結束遊戲'))GS.g2.patch({status:'ended',endedAt:Date.now()});
+      break;
+    case 'g2Settle':g2Settle();break;
+    case 'g2Reset':
+      if(await askConfirm('確定要重設遊戲二？棒次與成績都會清除。','重設')){await g2ClearDocs();GS.g2.replace({status:'idle',showResult:false,round:g.round||0});toast('已重設')}
+      break;
+    case 'g2Edit':await g2Edit(+el.dataset.t);break;
+  }
+}
+function renderAdminG2(){
+  const g=G2get(),m=meta();
+  const b=$('g2Badge');
+  setText(b,{idle:'尚未開始',pick:'選棒次中',running:'進行中',ended:'已結束'}[g.status]);
+  b.className='badge '+(g.status==='running'?'on':(g.status==='ended'?'off':''));
+  setText($('g2Timer'),g.status==='running'?'第 '+(g.n+1)+' / 10 題：'+(G2_Q[g.n]?G2_Q[g.n].genre+'・'+G2_Q[g.n].title:''):'');
+  const tabs=g.status==='idle'?realTables():(g.tables||[]);
+  const tot=g.totals||{},rk=g2Ranks(tabs,tot);
+  let h='<table class="t"><tr><th>桌</th><th>人數</th><th>棒次</th><th>各棒負責人</th><th>總分</th><th></th></tr>';
+  tabs.forEach(t=>{
+    if(t>100){h+='<tr><td>'+g2TN(t)+'</td><td>-</td><td>-</td><td class="muted">模擬成績</td><td>'+(g.status==='idle'||g.status==='pick'?'-':(tot[t]||0)+'（#'+rk[t]+'）')+'</td><td></td></tr>';return}
+    const info=g2TableInfo(t);
+    const names=[];for(let s=1;s<=10;s++){const d=g2Doc(t,s);names.push(s+'：'+(d?esc(d.name):'<span class="muted">空</span>'))}
+    h+='<tr><td>'+tName(t)+'</td><td>'+info.members.length+'</td><td>'+info.filled+' / 10</td><td style="font-size:13px">'+names.join('　')+'</td><td>'+(g.status==='idle'||g.status==='pick'?'-':(tot[t]||0)+'（#'+rk[t]+'）')+'</td><td><button class="btn sm" data-do="g2Edit" data-t="'+t+'">調整</button></td></tr>';
+  });
+  h+='</table>';
+  if(g.status==='running'||g.status==='ended'){
+    const nQ=g.status==='ended'?10:g.n+1;
+    h+='<h4 style="margin:14px 0 6px">各題得分</h4><table class="t"><tr><th>桌</th>'+Array.from({length:10},(_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>';
+    tabs.forEach(t=>{h+='<tr><td>'+g2TN(t)+'</td>'+Array.from({length:10},(_,i)=>'<td>'+((g.sc&&g.sc[i]&&g.sc[i][t]!=null)?g.sc[i][t]:'')+'</td>').join('')+'</tr>'});
+    h+='</table>';
+  }
+  setHTML($('g2Monitor'),h);
+}
+
+/* ---------- 公屏 ---------- */
+const G2S={grid:null,akey:''};
+function g2InfoText(g){
+  if(g.status==='pick')return '選棒次中';
+  if(g.status==='running')return '第 '+(g.n+1)+' / 10 題';
+  return '比賽結束';
+}
+function g2Display(g,nowMs){
+  const tabs=g.tables||[],tot=g.totals||{},N=tabs.length;
+  const finalOrder=tabs.slice().sort((a,b)=>(tot[b]||0)-(tot[a]||0)||a-b),rk=g2Ranks(tabs,tot);
+  const rows=[];
+  if(g.status==='ended'&&g.showResult){
+    const R=Math.max(0,Math.min(N,Math.floor((nowMs-(g.revealAt||0))/1500)));
+    const revealed=finalOrder.slice(N-R),un=tabs.filter(t=>!revealed.includes(t)).sort((a,b)=>a-b);
+    un.forEach((t,i)=>rows.push({t,pos:i,masked:true}));
+    revealed.forEach((t,j)=>rows.push({t,pos:N-R+j,masked:false,rank:rk[t]}));
+  }else if(g2Sealed(g)){
+    tabs.slice().sort((a,b)=>a-b).forEach((t,i)=>rows.push({t,pos:i,masked:true}));
+  }else finalOrder.forEach((t,i)=>rows.push({t,pos:i,masked:false,rank:rk[t]}));
+  return rows;
+}
+function renderScreenG2(g){
+  const tabs=g.tables||[],nowMs=syncNow();
+  const pickOn=g.status==='pick';
+  $('g2sPick').classList.toggle('hide',!pickOn);
+  $('g2Rank').classList.toggle('hide',pickOn);
+  $('g2sBars').classList.toggle('hide',pickOn||g.status==='ended');
+  $('sSound').classList.toggle('hide',au.running());
+  if(pickOn){
+    setHTML($('g2sPick'),tabs.filter(t=>t<=100).map(t=>{
+      const info=g2TableInfo(t);
+      let sl='';for(let s=1;s<=10;s++){const d=g2Doc(t,s);sl+='<span class="'+(d?'f':'')+'">'+s+(d?' '+esc(d.name):'')+'</span>'}
+      return '<div class="g2pk" style="border-color:hsl('+g2Hue(t)+' 60% 55%)"><h4>'+tName(t)+'　<span class="muted" style="font-size:15px">'+info.filled+' / 10</span></h4><div class="sl">'+sl+'</div></div>';
+    }).join('')||'<p class="muted">尚無玩家</p>');
+    setText($('g2sSeal'),'');$('g2sSeal').classList.add('hide');
+    return;
+  }
+  const rows=g2Display(g,nowMs),N=Math.max(1,tabs.length);
+  const rh=Math.max(36,Math.min(72,Math.floor((window.innerHeight-250)/N)));
+  const box=$('g2Rank');box.style.setProperty('--rh',rh+'px');box.style.height=(N*(rh+8))+'px';
+  const tot=g.totals||{},maxT=Math.max(1,...tabs.map(t=>tot[t]||0));
+  const ph=g.status==='running'&&G2_Q[g.n]?g2Phase(g,nowMs).ph:'';
+  const last=g.last;
+  const showArrow=last&&last.n>0&&g.status==='running'&&!g2Sealed(g)&&((last.n===g.n)||(last.n===g.n-1&&(ph==='card'||ph==='cd')));
+  const curN=g.status==='running'?g.n:-1;
+  const live={};S.g2r.forEach(r=>{if(r.round===g.round&&r.n===curN)live[+r.table]=r.score});
+  const byT={};rows.forEach(r=>{byT[r.t]=r});
+  syncKeyed(box,tabs.map(String),k=>{
+    const el=document.createElement('div');el.className='g2row';
+    el.innerHTML='<i class="barbg"></i><span class="rk"></span><span class="nm"></span><span class="who"></span><span class="sp"></span><span class="chg"></span><span class="dl"></span><span class="tot"></span>';return el},
+  (el,k)=>{
+    const t=+k,r=byT[t];if(!r)return;
+    el.style.setProperty('--hc','hsl('+g2Hue(t)+' 70% 50%)');
+    el.style.borderColor='hsl('+g2Hue(t)+' 60% 55%)';
+    el.style.top=(r.pos*(rh+8))+'px';
+    setText(el.querySelector('.rk'),r.masked?'?':r.rank);
+    setText(el.querySelector('.nm'),g2TN(t));
+    let who='';
+    if(curN>=0){const d=g2Doc(t,curN+1);who=t>100?'':(d?d.name:'（無人）')}
+    setText(el.querySelector('.who'),who);
+    let chg='',cc='chg';
+    if(showArrow&&!r.masked&&last.rankPrev&&last.rankNow){const d=(last.rankPrev[t]||0)-(last.rankNow[t]||0);if(d>0){chg='▲'+d;cc+=' up'}else if(d<0){chg='▼'+(-d);cc+=' dn'}}
+    const ce=el.querySelector('.chg');setText(ce,chg);ce.className=cc;
+    let dl='';
+    const sealedChip=g2Sealed(g)&&g.status==='running'&&g.n===G2_LAST&&ph!=='result';
+    if(g.status==='running'&&!sealedChip){
+      if(last&&last.n===g.n&&last.delta[t]!=null)dl='+'+last.delta[t];
+      else if(live[t]!=null)dl='+'+live[t];
+      else if(ph==='play'||ph==='wait')dl=t>100?'':'🥁';
+    }
+    setText(el.querySelector('.dl'),dl);
+    setText(el.querySelector('.tot'),r.masked?'？？？':(tot[t]||0));
+    el.querySelector('.barbg').style.width=r.masked?'0%':Math.round((tot[t]||0)/maxT*100)+'%';
+    const tv=r.masked?-1:(tot[t]||0);
+    if(el._p!=null&&tv!==el._p&&tv>=0&&g.status==='running'){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+    el._p=tv;
+  });
+  // 封榜與最終
+  const sealed=g2Sealed(g)&&!(g.status==='ended'&&g.showResult);
+  const se=$('g2sSeal');se.classList.toggle('hide',!sealed);
+  setText(se,sealed?(g.status==='ended'?'🔒 最終結果將由主持人揭曉':'🔒 最終題 300 分・榜單封存中'):'');
+  const fin=$('g2sFinal');
+  if(g.status==='ended'&&g.showResult&&nowMs>=(g.revealAt||0)+g2RevealMs(tabs.length)){
+    const rk=g2Ranks(tabs,tot),champs=tabs.filter(t=>rk[t]===1).sort((a,b)=>a-b);
+    fin.classList.remove('hide');
+    setHTML(fin,'🏆 冠軍：'+champs.map(g2TN).join('、')+(g.mvp?'<div class="g2info" style="margin-top:6px">⭐ 最佳演奏：'+esc(g.mvp.name)+'（'+g2TN(g.mvp.table)+'）第 '+(g.mvp.n+1)+' 題 '+g.mvp.score+' 分</div>':''));
+  }else fin.classList.add('hide');
+}
+function g2ScreenAudio(g,plan){
+  const key=g.round+'_'+g.n;
+  if(G2S.akey===key||!au.running())return;
+  const el=(syncNow()-g.qStart)/1000;
+  if(el>plan.tDemo+plan.q.demoSteps*plan.step)return;
+  G2S.akey=key;
+  const nw=au.now(),a=nw-el,q=plan.q;
+  for(let i=0;i<3;i++){const t=a+plan.card+i;if(t>nw)au.tick(t,i===0,1.6)}
+  for(let i=0;i<q.demoSteps;i++){
+    const page=q.pages.length>1?(i>>4):0,s=i&15,t=a+plan.tDemo+i*plan.step;
+    if(t<=nw)continue;
+    for(let k=0;k<3;k++)if(g2Note(q,page,s,k))au.voice(k,t);
+  }
+}
+function g2ScreenFrame(){
+  if(!$('vScreen').classList.contains('on')||$('sG2').classList.contains('hide'))return;
+  const g=G2get();
+  if(!G2S.grid)G2S.grid=g2MakeGrid($('g2sBars'));
+  const ph=$('g2sPhase'),info=$('g2sInfo');
+  const setPh=(t,num)=>{setText(ph,t);ph.classList.toggle('num',!!num)};
+  if(g.status==='pick'){setPh('🥁 選棒次中');setText(info,'請用手機選自己要打第幾棒');return}
+  if(g.status==='ended'){
+    setPh(g.showResult?'🥁 結果揭曉':'比賽結束！');
+    setText(info,g.showResult?'':'等待主持人公布結果…');
+    g2Paint(G2S.grid,null,{page:0,col:-1});return;
+  }
+  if(g.status!=='running'||!G2_Q[g.n])return;
+  const now=syncNow(),{plan,el,ph:phase}=g2Phase(g,now),q=plan.q;
+  g2ScreenAudio(g,plan);
+  let t='',num=false;
+  if(phase==='card')t=q.genre+'　第 '+(g.n+1)+' 題';
+  else if(phase==='cd'){t=String(Math.max(1,Math.ceil(plan.tDemo-el)));num=true}
+  else if(phase==='demo')t='聽示範';
+  else if(phase==='count'){t=String(Math.min(4,Math.floor((el-plan.tCount)/plan.beat)+1));num=true}
+  else if(phase==='play')t='演奏中！';
+  else if(phase==='wait')t='結算中…';
+  else t='第 '+(g.n+1)+' 題結果';
+  setPh(t,num);
+  setText(info,(g.n===G2_LAST?'🔥 最終題・300 分　':'')+q.genre+'・'+q.title+'　'+q.bpm+' BPM'+(phase==='card'||phase==='cd'?'　'+q.tip:''));
+  const tv=g2TimelineView(q,plan,el,phase);
+  g2Paint(G2S.grid,q,{page:tv.page,col:tv.col,lit:tv.lit,lapText:tv.lapText});
 }
 
 init();
