@@ -346,6 +346,36 @@ table.sct{width:100%}
 table.sct tr.me td{background:color-mix(in srgb,var(--accent) 18%,transparent);font-weight:800}
 table.sct.big{font-size:clamp(20px,2.6vw,38px)}
 table.sct.big th,table.sct.big td{padding:12px 14px}
+
+/* ===== 遊戲二：版面縮小，手機與公屏一頁放得下 ===== */
+:root{--vh100:100vh;--g2ch:clamp(22px,calc((var(--vh100) - 400px)/6.4),42px)}
+@supports (height:100dvh){:root{--vh100:100dvh}}
+#vG2P{padding:10px 12px;gap:6px}
+#vG2P .g2c{aspect-ratio:auto;height:var(--g2ch)}
+#vG2P .g2bars{gap:4px}
+#vG2P .g2banner{padding:6px 10px;font-size:14px;border-radius:12px}
+#vG2P .g2msg{font-size:clamp(20px,5.4vw,30px);min-height:1.1em}
+#vG2P .g2fb{min-height:1.2em;font-size:14px}
+#vG2P .g2pad{height:clamp(80px,15vh,140px)}
+#vG2P .g2pad svg{width:28%}
+#vG2P .g2pad .kb{display:none}
+#vG2P .g2lap{font-size:13px;min-height:1.1em}
+#vG2P .g2prog{margin-bottom:3px}
+#vG2P .g2cnt{font-size:11px;margin-bottom:1px}
+.g2bars.big{max-width:min(860px,100%)}
+.g2bars.big .g2c{aspect-ratio:auto;height:clamp(24px,calc((100vh - 380px)/6.6),60px)}
+.g2phase{font-size:clamp(26px,6vh,58px)}
+.g2phase.num{font-size:clamp(60px,13vh,150px)}
+.g2info{font-size:clamp(14px,2.4vh,26px)}
+/* ===== 遊戲三：字體與祝福牆 ===== */
+.g3boss{font-size:clamp(34px,5.4vw,76px);margin:4px 0 12px}
+.g3b{position:relative;padding:20px 20px 10px;border-radius:18px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:120px}
+.g3b .who{position:absolute;left:12px;top:5px;font-size:12px;font-weight:600;opacity:.65}
+.g3b .tx{font-weight:800;padding-top:4px}
+.g3end .g3cloud{margin-top:6px}
+.g3end .g3frame{padding:18px 16px;margin:6px auto}
+.g3end .g3bigsheep{font-size:clamp(50px,9vh,110px)}
+.g3end .g3endt{font-size:clamp(28px,5.5vh,64px)}
 </style>
 </head>
 <body>
@@ -450,9 +480,9 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
   </div>
   <div id="sG3" class="hide">
     <div id="g3sWait" class="center-text" style="padding:30px"><div id="g3sH" class="g3sh"></div><div id="g3sT" class="g3st"></div><div id="g3sN" class="g2info"></div></div>
-    <div id="g3sReveal" class="hide"><div class="g3sub">老闆的吉祥話</div><div id="g3sBoss" class="g3boss"></div><div id="g3sRows" class="g3rows"></div></div>
+    <div id="g3sReveal" class="hide"><div class="g3sub" id="g3sBossLbl">老闆的吉祥話</div><div id="g3sBoss" class="g3boss"></div><div id="g3sRows" class="g3rows"></div></div>
     <div id="g3sWall" class="hide"><div id="g3sWallN" class="g3sh" style="font-size:clamp(26px,3.4vw,46px)"></div><div id="g3sCloud" class="g3cloud"></div></div>
-    <div id="g3sEnd" class="hide g3end"><div class="g3frame"><div class="g3bigsheep">🐑</div><div class="g3endt">羊年大吉・新年快樂</div><div class="g2info">📸 全員合照時間！</div></div><ul id="g3sEndRank" class="rank" style="max-width:700px;margin:12px auto"></ul></div>
+    <div id="g3sEnd" class="hide g3end"><div class="g3frame"><div class="g3bigsheep">🐑</div><div class="g3endt">羊年大吉・新年快樂</div><div class="g2info">📸 全員合照時間！</div></div><div id="g3sEndCloud" class="g3cloud"></div></div>
   </div>
   <div id="sSc" class="hide"><div id="sScBody"></div></div>
   <div id="sOther" class="hide card center-text" style="font-size:32px;padding:50px"></div>
@@ -535,7 +565,7 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
         <div><label>防禦次數</label><input id="rShUses" type="number" min="0"></div>
         <div><label>每次防禦秒數</label><input id="rShSec" type="number" min="1"></div>
         <div><label>戰士基礎傷害</label><input id="rW1" type="number" min="1"></div>
-        <div><label>斬擊冷卻（秒）</label><input id="rW1Cd" type="number" min="0"></div>
+        <div><label>斬擊冷卻（秒，0＝不限制）</label><input id="rW1Cd" type="number" min="0"></div>
         <div><label>重擊倍數</label><input id="rW2Mult" type="number" min="1"></div>
         <div><label>重擊冷卻（秒）</label><input id="rW2Cd" type="number" min="1"></div>
         <div><label>每累積幾下 +1 攻擊</label><input id="rWStep" type="number" min="1"></div>
@@ -578,7 +608,8 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
       <h3>🐑 遊戲三：羊年吉祥話</h3>
       <div class="rowx" style="margin:10px 0"><span id="g3Badge" class="badge"></span><span id="g3Info" class="muted"></span></div>
       <div class="cfgf">
-        <label>老闆的吉祥話（填寫期間不會顯示給玩家）</label><input id="g3Boss" maxlength="20">
+        <label>主管的名字（公布時顯示為「○○的吉祥話」）</label><input id="g3BossName" maxlength="12" placeholder="例如：王總">
+        <label>主管的吉祥話（填寫期間不會顯示給玩家）</label><input id="g3Boss" maxlength="20">
         <label>同義／加分吉祥話（每行一句；分數取與所有句子中最像的那一句）</label><textarea id="g3Alts" rows="3" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit"></textarea>
         <div class="grid2"><div><label>填寫時間（秒）</label><input id="g3Sec" type="number" min="10"></div><div><label>字數下限</label><input id="g3Min" type="number" min="1"></div><div><label>字數上限</label><input id="g3Max" type="number" min="2"></div><div><label>最低分（下限）</label><input id="g3Floor" type="number" min="0"></div><div><label>滿分</label><input id="g3MaxS" type="number" min="1"></div></div>
       </div>
@@ -660,7 +691,7 @@ const fmtMs=ms=>(ms/1000).toFixed(2);
 const fmtClock=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 const DEF_CFG={bricks:1000,duration:300,th1:700,th2:300,bmin:100,bmax:500,pmin:100,pmax:500,
-  roleSec:20,lordDmg:100,lordCd:10,shUses:2,shSec:5,w1:1,w1Cd:1,w2Mult:5,w2Cd:5,wStep:300,wMax:5,mGap:0.5,
+  roleSec:20,lordDmg:100,lordCd:10,shUses:2,shSec:5,w1:1,w1Cd:0,w2Mult:5,w2Cd:5,wStep:300,wMax:5,mGap:0.5,
   mnP:'趴趴碰',mnD:5,maP:'碰碰趴趴',maD:20,mbP:'趴碰趴碰趴碰',mbD:50,mhP:'碰趴碰趴',mhD:100};
 const SUPER_HASH='pz5nr2o8dq71wstyydv1zd';
 
@@ -1083,7 +1114,7 @@ function superPress(){
   if(supPhase(m).p==='go'){U.clicks++;setText($('supMsg'),'點擊次數：'+U.clicks)}
 }
 function rafLoop(){
-  try{g2PlayerFrame();g2ScreenFrame();g1UiFrame()}catch(e){console.error(e)}
+  try{g2PlayerFrame();g2ScreenFrame();g1UiFrame();sfxFrame()}catch(e){console.error(e)}
   if(T.state==='running')updateTapTime();
   const m=MINI.data;
   if(m&&m.status==='super'&&U.id===m.id&&$('ovP').classList.contains('on')){const me=myPlayer();if(me)updateSuperUI(m,+me.table,me)}
@@ -1119,6 +1150,7 @@ function renderScreen(){
   $('sLobby').classList.toggle('hide',inG1||inOther||inG2||inG3||inSc);
   $('sG3').classList.toggle('hide',!inG3);
   $('sSc').classList.toggle('hide',!inSc);
+  $('sSound').classList.toggle('hide',au.running());
   $('sG2').classList.toggle('hide',!inG2);
   $('sG1').classList.toggle('hide',!inG1);
   $('sOther').classList.toggle('hide',!inOther);
@@ -1517,7 +1549,7 @@ function g2Plan(n){
   if(g2PlanCache[n])return g2PlanCache[n];
   const q=G2_Q[n],beat=60/q.bpm,step=beat/2;
   const card=3.5,cd=3;
-  const tDemo=card+cd,tCount=tDemo+q.demoSteps*step,tPlay=tCount+3*beat,tPlayEnd=tPlay+32*step;
+  const tDemo=card+cd,tCount=tDemo+q.demoSteps*step,tPlay=tCount+4*beat,tPlayEnd=tPlay+32*step;
   const collect=tPlayEnd+2.5,end=collect+(n===G2_LAST?4:6.5);
   return g2PlanCache[n]={q,n,beat,step,card,cd,tDemo,tCount,tPlay,tPlayEnd,collect,end};
 }
@@ -1608,6 +1640,41 @@ const au=(()=>{
         s.start(t);return;
       }
       g2Synth(ctx,master,k,t,v,noise);
+    },
+    fx(name,delay){
+      if(!ctx||ctx.state!=='running')return;
+      const t0=ctx.currentTime+0.005+(delay||0);
+      const tone=(f,d,type,vol,slide,dt)=>{const x=ctx.createOscillator();x.type=type||'sine';const g=ctx.createGain(),s=t0+(dt||0);
+        x.frequency.setValueAtTime(f,s);if(slide)x.frequency.exponentialRampToValueAtTime(slide,s+d);
+        g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+0.006);g.gain.exponentialRampToValueAtTime(0.0005,s+d);
+        x.connect(g);g.connect(master);x.start(s);x.stop(s+d+0.03)};
+      const hiss=(d,f,type,vol,dt,q)=>{const n=ctx.createBufferSource();n.buffer=noise;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||0.8;
+        const g=ctx.createGain(),s=t0+(dt||0);g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+0.005);g.gain.exponentialRampToValueAtTime(0.0005,s+d);
+        n.connect(fl);fl.connect(g);g.connect(master);n.start(s);n.stop(s+d+0.03)};
+      switch(name){
+        case 'tick':tone(1400,0.06,'square',0.16);break;
+        case 'tick2':tone(2000,0.07,'square',0.2);break;
+        case 'go':tone(880,0.12,'square',0.24);tone(1320,0.4,'square',0.24,0,0.13);break;
+        case 'alert':tone(660,0.12,'square',0.2);tone(660,0.12,'square',0.2,0,0.18);tone(990,0.28,'square',0.2,0,0.36);break;
+        case 'chime':tone(1046,0.45,'sine',0.35);tone(1568,0.55,'sine',0.25,0,0.1);break;
+        case 'ding':tone(1318,0.4,'sine',0.35);break;
+        case 'pop':tone(520,0.1,'sine',0.35,900);break;
+        case 'whoosh':hiss(0.55,1500,'bandpass',0.28,0,0.5);break;
+        case 'gong':tone(110,1.5,'sine',0.5);tone(220,1.2,'sine',0.3);hiss(0.7,500,'lowpass',0.25);break;
+        case 'buzzer':tone(180,0.55,'sawtooth',0.28);break;
+        case 'fanfare':[523,659,784,1046].forEach((f,i)=>tone(f,0.3,'triangle',0.3,0,i*0.14));tone(1046,0.8,'triangle',0.3,0,0.56);tone(1318,0.8,'triangle',0.2,0,0.56);break;
+        case 'crash':hiss(0.8,3000,'highpass',0.4);tone(90,0.55,'sine',0.5,40);break;
+        case 'slash':hiss(0.12,5000,'highpass',0.35);tone(900,0.1,'sawtooth',0.1,300);break;
+        case 'smash':tone(150,0.3,'sine',0.6,50);hiss(0.25,1200,'bandpass',0.5);break;
+        case 'lord':tone(110,0.5,'sine',0.6,45);hiss(0.3,800,'lowpass',0.5);tone(440,0.2,'square',0.12,220);break;
+        case 'shield':tone(600,0.25,'triangle',0.3,1200);tone(900,0.5,'sine',0.3,1800,0.1);break;
+        case 'block':tone(200,0.15,'square',0.2,100);break;
+        case 'pa':hiss(0.07,1800,'bandpass',0.5,0,1.2);tone(700,0.07,'sine',0.3,350);break;
+        case 'peng':tone(130,0.3,'sine',0.7,55);hiss(0.12,400,'lowpass',0.4);break;
+        case 'spell':[660,880,1175].forEach((f,i)=>tone(f,0.18,'triangle',0.28,0,i*0.07));break;
+        case 'heal':tone(784,0.25,'sine',0.3);tone(1046,0.4,'sine',0.3,0,0.12);tone(1318,0.5,'sine',0.25,0,0.24);break;
+        case 'fail':tone(220,0.25,'sawtooth',0.2,110);break;
+      }
     },
     tick(t,accent,vol){
       if(!ctx)return;
@@ -1753,6 +1820,8 @@ function g2TimelineView(q,plan,el,ph){
   }
   return out;
 }
+/* 倒數：3、2、1、預備（第一個音落在預備的下一拍） */
+function g2CountMsg(el,plan){const i=Math.max(0,Math.min(3,Math.floor((el-plan.tCount)/plan.beat)));return {t:['3','2','1','預備'][i],num:i<3}}
 /* 演奏中的提示字：開始／換圈／最後一小節 */
 function g2PlayMsg(q,plan,el){
   const xf=(el-plan.tPlay)/plan.step,x=Math.max(0,Math.floor(xf+0.5)),bar=Math.min(3,x>>3),inBar=x-bar*8,multi=q.pages.length>1;
@@ -1895,7 +1964,7 @@ function g2SchedTicks(plan){
   if(!J||J.ticks||!au.running())return;
   J.ticks=true;
   const aPlay0=au.now()+(J.perf0-performance.now())/1000,b=plan.beat,nw=au.now();
-  for(let j=0;j<3;j++){const t=aPlay0-(3-j)*b;if(t>nw)au.tick(t,j===0,1)}
+  for(let j=0;j<4;j++){const t=aPlay0-(4-j)*b;if(t>nw)au.tick(t,j===0,1)}
   for(let j=0;j<16;j++){
     const t=aPlay0+j*b;if(t<=nw)continue;
     au.tick(t,j%4===0,j===0?1:0.45);
@@ -1958,7 +2027,7 @@ function g2PlayerFrame(){
   if(ph==='card'){msg=q.genre+'　第 '+(g.n+1)+' 題'}
   else if(ph==='cd'){msg=String(Math.max(1,cdLeft));num=true}
   else if(ph==='demo'){msg='聽示範（看大螢幕）'}
-  else if(ph==='count'){msg=String(Math.max(1,3-Math.floor((el-plan.tCount)/plan.beat)));num=true}
+  else if(ph==='count'){const c=g2CountMsg(el,plan);msg=c.t;num=c.num}
   else if(ph==='play'){msg=g2PlayMsg(q,plan,el)}
   else if(ph==='wait'){msg='結算中…'}
   else{const d=g.last&&g.last.n===g.n?g.last.delta[+me.table]:null;msg=d!=null?'+'+d:''}
@@ -1966,16 +2035,16 @@ function g2PlayerFrame(){
   // 格子
   const tv=g2TimelineView(q,plan,el,ph);
   let resFn=null,ringFn=null;
-  if(amHolder&&J&&J.key===g.round+'_'+g.n&&(ph==='play'||ph==='wait'||ph==='result')){
-    const half=ph==='play'?(tv.half||0):1;
+  if(amHolder&&J&&J.key===g.round+'_'+g.n&&(ph==='count'||ph==='play'||ph==='wait'||ph==='result')){
+    const half=ph==='play'?(tv.half||0):(ph==='count'?0:1);
     const idx={};J.events.forEach(e=>{idx[e.i+'_'+e.k]=e});
     resFn=(s,k)=>{const e=idx[(half*16+s)+'_'+k];return e&&e.res?e.res.type:null};
-    if(ph==='play'){
+    if(ph==='play'||ph==='count'){
       const rel=performance.now()-J.perf0;
       ringFn=(s,k)=>{
         const e=idx[(half*16+s)+'_'+k];if(!e||e.res)return null;
         const p=(e.i*J.stepMs-rel)/J.stepMs;
-        return (p<=1&&p>=-(J.goodMs/J.stepMs))?1+1.1*Math.max(0,Math.min(1,p)):null;
+        return (p<=2&&p>=-(J.goodMs/J.stepMs))?1+1.1*Math.max(0,Math.min(1,p/2)):null;
       };
     }
   }
@@ -2023,6 +2092,7 @@ function g2Wire(){
     if(!off){e.preventDefault();g2Press(k,performance.now())}
   });
   $('sSound').addEventListener('click',()=>{au.ensure();requestRender()});
+  document.addEventListener('pointerdown',()=>{au.ensure()},true);
 }
 
 /* ---------- 主持人（後台）邏輯 ---------- */
@@ -2281,7 +2351,7 @@ function g2ScreenFrame(){
   if(phase==='card')t=q.genre+'　第 '+(g.n+1)+' 題';
   else if(phase==='cd'){t=String(Math.max(1,Math.ceil(plan.tDemo-el)));num=true}
   else if(phase==='demo')t='聽示範';
-  else if(phase==='count'){t=String(Math.max(1,3-Math.floor((el-plan.tCount)/plan.beat)));num=true}
+  else if(phase==='count'){const c=g2CountMsg(el,plan);t=c.t;num=c.num}
   else if(phase==='play')t='演奏中　'+g2PlayMsg(q,plan,el);
   else if(phase==='wait')t='結算中…';
   else t='第 '+(g.n+1)+' 題結果';
@@ -2321,6 +2391,7 @@ async function pickRole(role){
   if(!me||g.status!=='running'||syncNow()>=(g.rolesUntil||0))return;
   const team=+me.table,cur=myRoleDoc();
   if(cur&&cur.role===role)return;
+  au.ensure();au.fx('pop');
   if(role==='lord'){
     const L=S.g1lord[team];
     if(L&&L.round===g.round&&L.deviceId!==S.deviceId){toast('本組已經有城主了');return}
@@ -2335,7 +2406,7 @@ function renderRoleOv(me,g){
   const left=Math.max(0,Math.ceil(((g.rolesUntil||0)-syncNow())/1000));
   const c=roleCounts(team);
   const card=(r,dis)=>'<button class="rolepick'+(cur&&cur.role===r?' sel':'')+'" data-role="'+r+'"'+(dis?' disabled':'')+'><b>'+ROLE_ICON[r]+' '+ROLE_NAME[r]+'</b><span>'+ROLE_DESC[r]+'</span><span class="rc">'+(dis?'本組已有城主':'本組目前 '+c[r]+' 人')+'</span></button>';
-  setHTML($('ovRoleBody'),'<div class="ovtitle">選擇你的角色</div><div class="ovsub">還有 <b>'+left+'</b> 秒。沒選的人會被自動分配，每組一定會有一位城主。</div>'
+  setHTML($('ovRoleBody'),'<div class="ovtitle">選擇你的角色</div><div class="ovsub">還有 <b>'+left+'</b> 秒。沒選的人會自動成為戰士，每組一定會有一位城主。</div>'
     +card('lord',lordTaken)+card('warrior',false)+card('mage',false)
     +'<div class="ovsub" style="font-size:14px">'+(cur?'你選了：'+ROLE_NAME[cur.role]+'（時間內可以改）':'尚未選擇')+'　未選 '+c.none+' 人</div>');
 }
@@ -2354,40 +2425,42 @@ function g1Dmg(target,d){S.local.a[target]=(S.local.a[target]||0)+d;S.dirty=true
 function g1Cd(k,ms){RL.cd[k]=syncNow()+ms;RL.cdt[k]=ms}
 function g1Act(kind){
   const me=myPlayer();if(!me)return;
+  au.ensure();
   const g=G1get(),team=+me.table,rd=myRoleDoc();
   if(kind==='alloc'){RL.alloc=!RL.alloc;requestRender();return}
   if(!rd||!canAct(g,team))return;
   ensureLocal(g,team);
   const cfg=g.cfg,now=syncNow(),role=rd.role;
-  const needTarget=()=>{if(!S.target){g1Hint('先選一個攻擊目標',true);return false}if(g1Shielded(S.target)){g1Hint('對方防禦中，攻擊無效！',true);return false}return true};
+  const needTarget=()=>{if(!S.target){g1Hint('先選一個攻擊目標',true);return false}if(g1Shielded(S.target)){g1Hint('對方防禦中，攻擊無效！',true);au.fx('block');return false}return true};
   if(role==='lord'&&kind==='lordAtk'){
     if(now<(RL.cd.lordAtk||0)||!needTarget())return;
-    g1Dmg(S.target,cfg.lordDmg);g1Cd('lordAtk',cfg.lordCd*1000);g1Hint('⚔️ 命中 '+tName(S.target)+' -'+cfg.lordDmg);
+    au.fx('lord');g1Dmg(S.target,cfg.lordDmg);g1Cd('lordAtk',cfg.lordCd*1000);g1Hint('⚔️ 命中 '+tName(S.target)+' -'+cfg.lordDmg);
   }else if(role==='lord'&&kind==='shield'){
     const d=S.g1s[team],used=(d&&d.round===g.round&&d.uses)||0;
     if(now<shieldUntil(team))return;
     if(used>=cfg.shUses){g1Hint('防禦次數用完了',true);return}
     const nd={round:g.round,uses:used+1,until:now+cfg.shSec*1000};
     S.g1s[team]=nd;S.db.doc('g1s/'+team).set(nd).catch(()=>toast('防禦送出失敗'));
-    g1Hint('🛡 防禦啟動！'+cfg.shSec+' 秒內攻擊無效');requestRender();
+    au.fx('shield');g1Hint('🛡 防禦啟動！'+cfg.shSec+' 秒內攻擊無效');requestRender();
   }else if(role==='warrior'&&(kind==='w1'||kind==='w2')){
     S.local.wt=(S.local.wt||0)+1;S.dirty=true;
     const bonus=Math.min(cfg.wMax,Math.floor(S.local.wt/cfg.wStep));
     if(now<(RL.cd[kind]||0)){scheduleFlush();return}
     if(!needTarget()){scheduleFlush();return}
     const dmg=(cfg.w1+bonus)*(kind==='w2'?cfg.w2Mult:1);
-    g1Dmg(S.target,dmg);g1Cd(kind,(kind==='w2'?cfg.w2Cd:cfg.w1Cd)*1000);
+    au.fx(kind==='w2'?'smash':'slash');g1Dmg(S.target,dmg);g1Cd(kind,(kind==='w2'?cfg.w2Cd:cfg.w1Cd)*1000);
   }else if(role==='mage'&&(kind==='m0'||kind==='m1')){
     g1Mage(kind==='m0'?'趴':'碰',cfg,now);
   }
 }
 function g1Mage(ch,cfg,now){
   const pats=g1Pats(cfg);
-  if(RL.mbuf&&now-RL.mlast>cfg.mGap*1000){RL.mbuf='';g1Hint('太慢了，重來！',true)}
+  au.fx(ch==='趴'?'pa':'peng');
+  if(RL.mbuf&&now-RL.mlast>cfg.mGap*1000){RL.mbuf='';g1Hint('太慢了，重來！',true);au.fx('fail',0.08)}
   RL.mlast=now;
   const cand=RL.mbuf+ch,hit=pats.find(x=>x.p===cand);
   if(hit){
-    RL.mbuf='';
+    RL.mbuf='';au.fx(hit.t==='heal'?'heal':'spell',0.1);
     if(hit.t==='heal'){S.local.b=(S.local.b||0)+hit.d;S.dirty=true;scheduleFlush();g1Hint('✨ '+hit.name+' +'+hit.d+' 城堡血量');requestRender();return}
     if(!S.target){g1Hint('咒語成功，但沒有攻擊目標',true);return}
     if(g1Shielded(S.target)){g1Hint('對方防禦中，攻擊無效！',true);return}
@@ -2395,7 +2468,7 @@ function g1Mage(ch,cfg,now){
   }
   if(pats.some(x=>x.p.startsWith(cand))){RL.mbuf=cand;return}
   RL.mbuf=pats.some(x=>x.p.startsWith(ch))?ch:'';
-  g1Hint('節奏錯了，重來！',true);
+  g1Hint('節奏錯了，重來！',true);au.fx('fail',0.08);
 }
 /* 每個畫面更新：冷卻條與提示 */
 function g1UiFrame(){
@@ -2420,7 +2493,7 @@ function g1UiFrame(){
       b.classList.toggle('off',used>=cfg.shUses&&left<=0)}
   }else if(pa._role==='warrior'){
     const wt=(S.local&&S.local.wt)||0,bonus=Math.min(cfg.wMax,Math.floor(wt/cfg.wStep));
-    cdUi('w1',l=>(cfg.w1+bonus)+' 傷害　'+(l>0?sec(l):'每 '+cfg.w1Cd+' 秒'));
+    cdUi('w1',l=>(cfg.w1+bonus)+' 傷害　'+(l>0?sec(l):(cfg.w1Cd>0?'每 '+cfg.w1Cd+' 秒':'不限次數')));
     cdUi('w2',l=>(cfg.w1+bonus)*cfg.w2Mult+' 傷害　'+(l>0?sec(l):'每 '+cfg.w2Cd+' 秒'));
     setText($('wInfo'),'累積點擊 '+wt+'　攻擊力 '+(cfg.w1+bonus)+(bonus>=cfg.wMax?'（已滿）':'（再 '+(cfg.wStep-wt%cfg.wStep)+' 下 +1）'));
   }else if(pa._role==='mage'){
@@ -2471,10 +2544,9 @@ function g1AssignRoles(late){
       const pick=pool[Math.floor(Math.random()*pool.length)];
       rm[pick.deviceId]='lord';changes[pick.deviceId]='lord';
     }
-    let w=0,m=0;Object.values(rm).forEach(r=>{if(r==='warrior')w++;if(r==='mage')m++});
     mem.forEach(p=>{
       if(rm[p.deviceId]||!un.includes(p))return;
-      const r=w<=m?'warrior':'mage';rm[p.deviceId]=r;changes[p.deviceId]=r;if(r==='warrior')w++;else m++;
+      rm[p.deviceId]='warrior';changes[p.deviceId]='warrior';
     });
     for(const dev in changes){
       const p=mem.find(x=>x.deviceId===dev);G1ASG[dev]=now;
@@ -2487,7 +2559,7 @@ function g1AssignRoles(late){
 /* ===================================================================
    遊戲三：羊年吉祥話（大家一起寫祝福，和老闆的吉祥話越像分數越高）
    =================================================================== */
-const G3_DEF={boss:'三陽開泰',alts:['喜氣羊羊','羊羊得意','吉祥如意'],sec:90,minLen:4,maxLen:12,floor:900,max:1500};
+const G3_DEF={bossName:'老闆',boss:'三陽開泰',alts:['喜氣羊羊','羊羊得意','吉祥如意'],sec:90,minLen:4,maxLen:12,floor:900,max:1500};
 const G3get=()=>({status:'idle',round:0,stage:0,res:null,hid:{},deadline:0,...((GS.g3&&GS.g3.data)||{})});
 const g3Cfg=()=>({...G3_DEF,...((CFG3&&CFG3.data)||{})});
 const g3Norm=s=>String(s||'').normalize('NFKC').replace(/[\s\u3000，。！？、,.!?~～:;；：「」『』"'’“”\-—…（）()]/g,'').toLowerCase();
@@ -2532,7 +2604,7 @@ function renderG3P(me,g){
   setText($('g3Title'),'🐑 羊年吉祥話');
   let sub='',msg='';
   if(open){
-    sub='請寫一句和「羊」有關的吉祥話（'+cfg.minLen+'～'+cfg.maxLen+' 字）。想想看老闆會說什麼？';
+    sub='請寫一句和「羊」有關的吉祥話（'+cfg.minLen+'～'+cfg.maxLen+' 字）。想想看'+cfg.bossName+'會說什麼？';
     msg=mine?'✅ 已送出：「'+mine.text+'」（時間內可以修改）':'';
     const inp=$('g3In');
     if(!inp._init){inp._init=true;inp.value=mine?mine.text:''}
@@ -2564,11 +2636,19 @@ async function g3Submit(){
   const len=g3Len(text);
   if(len<cfg.minLen){toast('至少 '+cfg.minLen+' 個字');return}
   if(len>cfg.maxLen){toast('最多 '+cfg.maxLen+' 個字');return}
-  try{await S.db.doc('g3w/'+S.deviceId).set({round:g.round,table:+me.table,name:me.name,text,ts:Date.now()});toast('已送出，謝謝！')}
+  try{await S.db.doc('g3w/'+S.deviceId).set({round:g.round,table:+me.table,name:me.name,text,ts:Date.now()});toast('已送出，謝謝！');au.ensure();au.fx('pop')}
   catch(e){toast('送出失敗，請再試一次')}
 }
 
 /* ---------- 公屏 ---------- */
+function g3Cloud(box,list,fs){
+  syncKeyed(box,list.map(w=>w.id),k=>{const e=document.createElement('div');e.className='g3b';e.innerHTML='<span class="who"></span><span class="tx"></span>';return e},(e,k)=>{
+    const w=list.find(x=>x.id===k);
+    e.style.setProperty('--h',hue(+w.table));
+    e.style.fontSize=fs+'px';
+    setText(e.querySelector('.who'),w.name);setText(e.querySelector('.tx'),w.text);
+  });
+}
 function g3ScoreRows(g){return (g.res||[]).slice().sort((a,b)=>b.score-a.score||a.t-b.t)}
 function renderScreenG3(g){
   const cfg=g3Cfg(),now=syncNow(),subs=g3Subs(),ps=validPlayers();
@@ -2586,6 +2666,7 @@ function renderScreenG3(g){
   const rows=g3ScoreRows(g),N=rows.length;
   const boss=g.boss||'';
   if(g.stage===1){
+    setText($('g3sBossLbl'),(g.bossName||'老闆')+'的吉祥話');
     setHTML($('g3sBoss'),[...boss].map((c,i)=>'<span style="animation-delay:'+(i*0.3)+'s">'+esc(c)+'</span>').join(''));
     const t0=(g.revealAt||0)+[...boss].length*300+1200,el=now-t0;
     const shown=el<0?0:Math.min(N,Math.floor(el/1300)+1);
@@ -2605,27 +2686,22 @@ function renderScreenG3(g){
   }else if(g.stage===2){
     const vis=subs.filter(w=>!(g.hid&&g.hid[w.id]));
     setText($('g3sWallN'),'🧧 大家的祝福（'+vis.length+' 句）');
-    syncKeyed($('g3sCloud'),vis.map(w=>w.id),k=>{const e=document.createElement('div');e.className='g3b';return e},(e,k)=>{
-      const w=vis.find(x=>x.id===k);
-      e.style.setProperty('--h',hue(+w.table));
-      e.style.fontSize=(vis.length>40?20:vis.length>20?26:34)+'px';
-      setText(e,w.text);e.title=tName(+w.table)+' '+w.name;
-    });
+    g3Cloud($('g3sCloud'),vis,vis.length>40?20:vis.length>20?26:34);
   }else{
-    const rowsS=scoreRows(true);
-    setHTML($('g3sEndRank'),rowsS.slice(0,5).map((r,i)=>'<li><b>'+(['🥇','🥈','🥉'][i]||('#'+(i+1)))+'</b>'+tName(r.t)+'<span class="r">'+r.total+' 分</span></li>').join(''));
+    const vis2=subs.filter(w=>!(g.hid&&g.hid[w.id]));
+    g3Cloud($('g3sEndCloud'),vis2,vis2.length>40?15:vis2.length>20?18:22);
   }
 }
 
 /* ---------- 後台 ---------- */
 function g3FillCfg(){
   const c=g3Cfg();
-  $('g3Boss').value=c.boss;$('g3Alts').value=(c.alts||[]).join('\n');$('g3Sec').value=c.sec;
+  $('g3BossName').value=c.bossName||'老闆';$('g3Boss').value=c.boss;$('g3Alts').value=(c.alts||[]).join('\n');$('g3Sec').value=c.sec;
   $('g3Min').value=c.minLen;$('g3Max').value=c.maxLen;$('g3Floor').value=c.floor;$('g3MaxS').value=c.max;
 }
 function g3ReadCfg(){
   const n=(id,d,mn)=>{const v=parseInt($(id).value,10);return Number.isFinite(v)?Math.max(mn,v):d};
-  const c={boss:$('g3Boss').value.trim(),alts:$('g3Alts').value.split('\n').map(s=>s.trim()).filter(Boolean),
+  const c={bossName:$('g3BossName').value.trim()||'老闆',boss:$('g3Boss').value.trim(),alts:$('g3Alts').value.split('\n').map(s=>s.trim()).filter(Boolean),
     sec:n('g3Sec',90,10),minLen:n('g3Min',4,1),maxLen:n('g3Max',12,2),floor:n('g3Floor',900,0),max:n('g3MaxS',1500,1)};
   if(c.maxLen<c.minLen)c.maxLen=c.minLen;if(c.floor>c.max)c.floor=c.max;return c;
 }
@@ -2633,9 +2709,9 @@ async function g3ClearSubs(){for(const w of S.g3w)await S.db.doc('g3w/'+w.id).de
 async function g3AdminAction(d,el){
   const g=G3get();
   switch(d){
-    case 'g3Save':{const c=g3ReadCfg();if(!c.boss){toast('請輸入老闆的吉祥話');break}CFG3.patch(c);toast('已儲存');break}
+    case 'g3Save':{const c=g3ReadCfg();if(!c.boss){toast('請輸入主管的吉祥話');break}CFG3.patch(c);toast('已儲存');break}
     case 'g3Open':{
-      const c=g3ReadCfg();if(!c.boss){toast('請先輸入老闆的吉祥話');break}
+      const c=g3ReadCfg();if(!c.boss){toast('請先輸入主管的吉祥話');break}
       if(g.status==='open'&&!await askConfirm('已經在填寫中，要重新開始嗎？（之前的祝福會清除）','重新開始'))break;
       CFG3.patch(c);await g3ClearSubs();
       GS.g3.replace({status:'open',round:(g.round||0)+1,deadline:Date.now()+c.sec*1000,stage:0,res:null,hid:{}});
@@ -2645,7 +2721,7 @@ async function g3AdminAction(d,el){
     case 'g3Stage':{
       const s=+el.dataset.s;
       if(s>=1&&!g.res){toast('請先按「計算成績」');break}
-      const p={stage:s};if(s===1&&g.stage<1){p.boss=g3Cfg().boss;p.revealAt=Date.now()+500}
+      const p={stage:s};if(s===1&&g.stage<1){p.boss=g3Cfg().boss;p.bossName=g3Cfg().bossName;p.revealAt=Date.now()+500}
       GS.g3.patch(p);META.patch({current:'g3'});break}
     case 'g3Hide':{const hid={...(g.hid||{})};if(hid[el.dataset.k])delete hid[el.dataset.k];else hid[el.dataset.k]=1;GS.g3.patch({hid});break}
     case 'g3Reset':
@@ -2724,6 +2800,64 @@ function renderScoresP(me){
 function renderScreenSc(){
   const rows=scoreRows(true);
   setHTML($('sScBody'),rows.length?scoreTableHTML(rows,-1,true):'<p class="muted center-text" style="font-size:28px">目前還沒有公布的成績</p>');
+}
+
+
+/* ---------- 公屏的公告音效（倒數、開始、結算、揭曉…）；各手機只播自己的操作音效 ---------- */
+const SFX={k:{},cur:null,elim:null};
+function sfxOnce(key,name){if(SFX.k[key])return;SFX.k[key]=1;au.fx(name)}
+function sfxFrame(){
+  if(!au.running()||!$('vScreen').classList.contains('on'))return;
+  const m=meta(),now=syncNow();
+  if(SFX.cur!==m.current){if(SFX.cur!=null&&m.current==='scores')au.fx('whoosh');SFX.cur=m.current}
+  if(m.current==='g1'){
+    const g=G1get();
+    if(g.status==='running'){
+      const r=g.round;
+      if(now<(g.rolesUntil||0)){const left=Math.ceil((g.rolesUntil-now)/1000);if(left<=5)sfxOnce('g1r'+r+'_'+left,'tick')}
+      else if(now<(g.startsAt||0)){const left=Math.ceil((g.startsAt-now)/1000);sfxOnce('g1c'+r+'_'+left,'tick2')}
+      else if(now<(g.startsAt||0)+2000)sfxOnce('g1go'+r,'go');
+      const mi=MINI.data||{};
+      if(mi.status&&mi.status!=='none'){
+        sfxOnce('mi'+mi.id,'alert');
+        const cd=Math.ceil(((mi.startsAt||0)-now)/1000);if(cd>0&&cd<=3)sfxOnce('mic'+mi.id+'_'+cd,'tick');
+        if(mi.status==='result')sfxOnce('mir'+mi.id,'chime');
+      }
+      const el=(g.elim||[]).length;if(SFX.elim!=null&&el>SFX.elim)au.fx('crash');SFX.elim=el;
+    }else{
+      SFX.elim=null;
+      if(g.status==='ended'){sfxOnce('g1end'+g.round,'gong');if(g.showResult)sfxOnce('g1res'+g.round,'fanfare')}
+    }
+  }else if(m.current==='g2'){
+    const g=G2get();
+    if(g.status==='running'&&G2_Q[g.n]){
+      const ph=g2Phase(g,now).ph;
+      if(ph==='result')sfxOnce('g2r'+g.round+'_'+g.n,'ding');
+      if(g.n===G2_LAST&&ph==='card')sfxOnce('g2fin'+g.round,'alert');
+    }else if(g.status==='ended'){
+      sfxOnce('g2end'+g.round,'gong');
+      if(g.showResult){
+        const N=(g.tables||[]).length,R=Math.floor((now-(g.revealAt||0))/1500);
+        for(let i=0;i<=Math.min(R,N-1);i++)sfxOnce('g2rv'+g.round+'_'+i,'ding');
+        if(now>=(g.revealAt||0)+g2RevealMs(N))sfxOnce('g2champ'+g.round,'fanfare');
+      }
+    }
+  }else if(m.current==='g3'){
+    const g=G3get(),r=g.round;
+    if(g.status==='open'&&now<g.deadline){
+      sfxOnce('g3o'+r,'chime');
+      const left=Math.ceil((g.deadline-now)/1000);if(left>0&&left<=5)sfxOnce('g3t'+r+'_'+left,'tick');
+    }else if((g.status==='closed'||g.status==='open')&&g.stage<1)sfxOnce('g3c'+r,'buzzer');
+    if(g.stage===1&&g.res){
+      const L=[...(g.boss||'')].length,t=now-(g.revealAt||0);
+      for(let i=0;i<L;i++)if(t>=i*300)sfxOnce('g3b'+r+'_'+i,'pop');
+      const N=g.res.length,el=now-((g.revealAt||0)+L*300+1200);
+      for(let i=0;i<N;i++)if(el>=i*1300)sfxOnce('g3rw'+r+'_'+i,'ding');
+      if(el>=N*1300)sfxOnce('g3done'+r,'fanfare');
+    }
+    if(g.stage===2)sfxOnce('g3w'+r,'whoosh');
+    if(g.stage>=3)sfxOnce('g3e'+r,'fanfare');
+  }
 }
 
 function roleSummary(t){const c=roleCounts(t);return '城'+c.lord+' 戰'+c.warrior+' 法'+c.mage+(c.none?' 未選'+c.none:'')}
