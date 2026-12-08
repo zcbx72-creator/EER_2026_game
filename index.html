@@ -381,6 +381,11 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
 .g3bc .who{font-size:clamp(14px,1.8vw,22px);color:var(--muted)}
 .g3bc .tx{font-size:clamp(22px,3.2vw,46px);font-weight:900;color:var(--accent);line-height:1.3}
 .g3b .who{font-weight:700;opacity:.7}
+
+#tab-bgm input[type=checkbox]{width:auto;display:inline-block;margin-right:6px;vertical-align:middle}
+#tab-bgm input[type=range]{width:160px;padding:0}
+#tab-bgm input[type=file]{width:auto;flex:1;min-width:200px}
+#tab-bgm .bgmsync input[type=number]{width:96px}
 </style>
 </head>
 <body>
@@ -642,7 +647,7 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
   <div class="tab" id="tab-bgm">
     <div class="card"><h3>🎵 背景音樂</h3>
       <p class="muted" style="font-size:13px">背景音樂只在「公屏」播放，會自動循環並在切換時淡入淡出。檔案可直接上傳（單檔上限 8MB，建議 mp3）或貼上網址。公屏第一次需要點一下頁面（或「開啟聲音」）才會開始播放。</p>
-      <div class="rowx" style="margin:10px 0"><label style="margin:0"><input type="checkbox" id="bgmOn"> 啟用背景音樂</label><label style="margin:0">總音量 <input type="range" id="bgmVol" min="0" max="100"></label><label style="margin:0">遊戲二示範／演奏時的音量 <input type="range" id="bgmDuck" min="0" max="100"></label></div>
+      <div class="rowx" style="margin:10px 0"><label style="margin:0"><input type="checkbox" id="bgmOn"> 啟用背景音樂</label><label style="margin:0">總音量 <input type="range" id="bgmVol" min="0" max="100"></label><label style="margin:0">遊戲二示範（非對拍模式為示範＋演奏）時的音量 <input type="range" id="bgmDuck" min="0" max="100"></label><label style="margin:0">公屏聲音延遲 <input type="number" id="bgmDelay" min="0" max="500" style="width:80px"> ms</label></div>
       <div id="bgmRows"></div><div id="bgmMsg" class="muted" style="margin-top:8px"></div>
     </div>
   </div>
@@ -1345,7 +1350,7 @@ async function adminAction(el){
       break;
     case 'g3Save':case 'g3Open':case 'g3Close':case 'g3Calc':case 'g3Stage':case 'g3Hide':case 'g3Reset':case 'g3BOpen':case 'g3BClose':case 'g3HideM':await g3AdminAction(d,el);break;
     case 'scSaveMax':case 'scAdj':case 'toScores':case 'toGame':await scAdminAction(d,el);break;
-    case 'bgmUrl':case 'bgmTest':case 'bgmClear':await bgmAdminAction(d,el);break;
+    case 'bgmUrl':case 'bgmTest':case 'bgmClear':case 'bgmSaveSync':case 'bgmNudge':case 'bgmPrev':case 'bgmTap':case 'bgmTapDone':case 'bgmTapCancel':await bgmAdminAction(d,el);break;
     case 'g1Start':await startGame1();break;
     case 'g1End':{const g=G1get();if(g.status!=='running'){toast('遊戲不在進行中');break}if(await askConfirm('確定要結束遊戲一？','結束遊戲'))endGame('manual');break}
     case 'g1Settle':{const g=G1get();if(g.status!=='ended'||!g.result){toast('尚無結算資料（請先結束遊戲）');break}G1.patch({showResult:true});META.patch({current:'g1'});toast('已公布結算');break}
@@ -1576,7 +1581,8 @@ const g2TN=t=>t>100?'🤖 機器人'+String.fromCharCode(64+t-100):tName(t);
 const g2Hue=t=>t>100?hue(t+20):hue(t);
 
 /* ---------- 時間軸 ---------- */
-G2_Q.forEach((q,i)=>{q.n=i});
+const G2_SYNC_BPM=85;
+G2_Q.forEach((q,i)=>{q.n=i;q.bpm=G2_SYNC_BPM});
 /* 練習題（和正式題不重複）：0 自由按 20 秒、1 單鍵 2 小節、2 雙鍵 4 小節、3 三鍵 4 小節 */
 const G2_PQ=[
  {practice:true,free:true,genre:'練習',title:'自由練習',bpm:70,tip:'隨便按，熟悉三個鼓的聲音（20 秒）',demoSteps:0,playSteps:0,mult:0,
@@ -1591,12 +1597,16 @@ const G2_PQ=[
 const g2NoteAt=(q,i,k)=>{const page=q.pages.length>1?(i>>4):0;return q.pages[page][(i>>3)&1][G2_KEY[k]][i&7]==='x'};
 function g2PlanOf(q){
   if(q._plan)return q._plan;
-  const beat=60/q.bpm,step=beat/2,card=2.5,cd=3;
-  if(q.free){const tF=card+cd,tE=tF+20;return q._plan={q,beat,step,card,cd,free:true,tDemo:tF,tCount:tF,tPlay:tF,tPlayEnd:tE,collect:tE,end:tE+2.5}}
+  const beat=60/q.bpm,step=beat/2;
+  if(q.free){const card=2.5,cd=3,tF=card+cd,tE=tF+20;return q._plan={q,beat,step,card,cd,cdUnit:1,cdN:3,free:true,tDemo:tF,tCount:tF,tPlay:tF,tPlayEnd:tE,collect:tE,end:tE+2.5}}
   const ps=q.playSteps||32;
+  let card=2.5,cd=3,cdUnit=1,cdN=3;
+  if(!q.practice){card=4*beat;cd=4*beat;cdUnit=beat;cdN=4}      // 正式題：每個階段都是整數小節，下一題才會落在音樂的小節線上
   const tDemo=card+cd,tCount=tDemo+q.demoSteps*step,tPlay=tCount+4*beat,tPlayEnd=tPlay+ps*step;
-  const collect=tPlayEnd+(q.practice?1:1.5),end=collect+(q.practice?3.5:(q.n===G2_LAST?4:5));
-  return q._plan={q,n:q.n,beat,step,card,cd,tDemo,tCount,tPlay,tPlayEnd,collect,end};
+  let collect,end;
+  if(q.practice){collect=tPlayEnd+1;end=collect+3.5}
+  else{collect=tPlayEnd+2*beat;end=tPlayEnd+(q.n===G2_LAST?6:8)*beat}
+  return q._plan={q,n:q.n,beat,step,card,cd,cdUnit,cdN,tDemo,tCount,tPlay,tPlayEnd,collect,end};
 }
 const g2Plan=n=>g2PlanOf(G2_Q[n]);
 function g2PhaseP(plan,qStart,nowMs){
@@ -1874,6 +1884,7 @@ function g2TimelineView(q,plan,el,ph){
   return out;
 }
 /* 倒數：3、2、1、預備（第一個音落在預備的下一拍） */
+function g2CdMsg(el,plan){const i=Math.max(0,Math.min(plan.cdN-1,Math.floor((el-plan.card)/plan.cdUnit)));return {t:(plan.cdN===4?['3','2','1','聽！']:['3','2','1'])[i],num:i<3}}
 function g2CountMsg(el,plan){const i=Math.max(0,Math.min(3,Math.floor((el-plan.tCount)/plan.beat)));return {t:['3','2','1','預備'][i],num:i<3}}
 /* 演奏中的提示字：開始／換圈／最後一小節 */
 function g2PlayMsg(q,plan,el){
@@ -2025,7 +2036,7 @@ function g2SchedCd(cur,plan){
   if(G2P.cdKey===cur.key||!au.running())return;
   G2P.cdKey=cur.key;
   const a0=au.now()+(cur.qStart-syncNow())/1000,nw=au.now();
-  for(let i=0;i<3;i++){const t=a0+plan.card+i;if(t>nw)au.tick(t,i===0,1)}
+  for(let i=0;i<3;i++){const t=a0+plan.card+i*plan.cdUnit;if(t>nw)au.tick(t,i===0,1)}
 }
 function g2SchedTicks(plan,q){
   if(!J||J.ticks||!au.running())return;
@@ -2103,7 +2114,7 @@ function g2PlayerFrame(){
   let msg='',num=false;
   const cdLeft=Math.ceil(plan.tDemo-el);
   if(ph==='card'){msg=cur.practice?'🎓 '+q.title:q.genre+'　第 '+(g.n+1)+' 題'}
-  else if(ph==='cd'){msg=String(Math.max(1,cdLeft));num=true}
+  else if(ph==='cd'){const c=g2CdMsg(el,plan);msg=c.t;num=c.num}
   else if(ph==='demo'){msg='聽示範（看大螢幕）'}
   else if(ph==='free'){msg='自由練習　'+Math.max(0,Math.ceil(plan.tPlayEnd-el))+' 秒'}
   else if(ph==='count'){const c=g2CountMsg(el,plan);msg=c.t;num=c.num}
@@ -2426,7 +2437,7 @@ function g2ScreenAudioC(cur,plan){
   // 公屏只播示範鼓聲；倒數與節拍聲由玩家自己的手機播
   const nw=au.now(),a=nw-el;
   for(let i=0;i<q.demoSteps;i++){
-    const t=a+plan.tDemo+i*plan.step;
+    const t=a+plan.tDemo+i*plan.step-(bgmCfg().delay||0)/1000;
     if(t<=nw)continue;
     for(let k=0;k<3;k++)if(g2NoteAt(q,i,k))au.voice(k,t);
   }
@@ -2448,7 +2459,7 @@ function g2ScreenFrame(){
   g2ScreenAudioC(cur,plan);
   let t='',num=false;
   if(phase==='card')t=cur.practice?'🎓 練習 '+(g.pn+1)+' / '+G2_PQ.length+'：'+q.title:q.genre+'　第 '+(g.n+1)+' 題';
-  else if(phase==='cd'){t=String(Math.max(1,Math.ceil(plan.tDemo-el)));num=true}
+  else if(phase==='cd'){const c=g2CdMsg(el,plan);t=c.t;num=c.num}
   else if(phase==='demo')t='聽示範';
   else if(phase==='free'){t='自由練習 '+Math.max(0,Math.ceil(plan.tPlayEnd-el));num=true}
   else if(phase==='count'){const c=g2CountMsg(el,plan);t=c.t;num=c.num}
@@ -3051,11 +3062,12 @@ function bgmWant(){
   if(m.current==='g3'){const g=G3get();if(g.stage>=2)return 'wall';if(g.stage===1)return 'awards';return g.status==='idle'?'lobby':'g3'}
   return 'lobby';
 }
-function bgmDuck(){
+function bgmDuck(sync){
   if(meta().current!=='g2')return 1;
   const g=G2get(),cur=g2Cur(g);
   if(!cur)return 1;
   const ph=g2PhaseP(cur.plan,cur.qStart,syncNow()).ph;
+  if(sync)return ph==='demo'?bgmCfg().duck:1;      // 對拍模式：只有示範時壓低，演奏時保持音量讓大家抓節奏
   return (ph==='cd'||ph==='demo'||ph==='count'||ph==='play'||ph==='free')?bgmCfg().duck:1;
 }
 const bgmVerOf=s=>s?(s.src==='url'?(s.ver||s.url):s.ver):null;
@@ -3071,43 +3083,125 @@ function bgmSrc(slot){
     return BG.cache[slot]={url,ver:s.ver};
   }).catch(e=>{console.warn('bgm load',e);return null});
 }
+const BG_BUFS={};
+async function bgmLoadBuf(slot){
+  const r=await bgmSrc(slot);if(!r||!au.ctx)return null;
+  const ck=BG_BUFS[slot];if(ck&&ck.ver===r.ver)return ck;
+  const ab=await (await fetch(r.url)).arrayBuffer();
+  const buf=await new Promise((res,rej)=>{const p=au.ctx.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)});
+  return BG_BUFS[slot]={buf,ver:r.ver};
+}
+/* 建立與遊戲拍子鎖定的循環音樂：音樂的「第一拍」會落在遊戲拍點（小節線）上 */
+function bgmMakeSynced(sl,buf,anchorMs,delayMs){
+  const ctx=au.ctx,pm=60/(sl.bpm||G2_SYNC_BPM),pg=60/G2_SYNC_BPM,off=Math.max(0,sl.off||0);
+  const loopBeats=sl.loop>0?sl.loop:Math.max(4,Math.floor((buf.duration-off)/pm/4+0.02)*4);
+  const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+  src.loopStart=off;src.loopEnd=Math.min(buf.duration,off+loopBeats*pm);
+  src.playbackRate.value=pm/pg;
+  const gain=ctx.createGain();gain.gain.value=0;src.connect(gain);gain.connect(ctx.destination);
+  const barMs=4*pg*1000;let k=Math.ceil((syncNow()+300-anchorMs)/barMs),when;
+  for(;;){when=ctx.currentTime+(anchorMs+k*barMs-syncNow())/1000-delayMs/1000;if(when>ctx.currentTime+0.05)break;k++}
+  src.start(when,off);
+  return {src,gain,when,startMs:anchorMs+k*barMs,anchorMs,loopBeats};
+}
 function bgmFrame(){
   const c=bgmCfg(),on=$('vScreen').classList.contains('on');
   const want=on&&c.on?bgmWant():null;
-  if(want!==BG.want){BG.want=want;BG.list.forEach(a=>{if(a.slot!==want)a.fade=true})}
-  if(want){
-    const s=c.slots[want],ver=bgmVerOf(s);
-    BG.list.forEach(a=>{if(a.slot===want&&!a.fade&&a.ver!==ver)a.fade=true});
-    if(s&&!BG.pend&&!BG.list.some(a=>a.slot===want&&!a.fade)){
-      BG.pend=bgmSrc(want).then(r=>{
-        BG.pend=null;
-        if(!r||BG.want!==want||BG.list.some(a=>a.slot===want&&!a.fade))return;
-        const el=new Audio(r.url);el.loop=true;el.volume=0;el.preload='auto';
-        BG.list.push({slot:want,ver:r.ver,el,v:0,fade:false});
-      }).catch(()=>{BG.pend=null});
+  const s0=want?c.slots[want]:null;
+  const g2=G2get();
+  const useSync=!!(want==='g2'&&s0&&s0.sync&&g2.status==='running'&&au.running()&&BG.failVer!==bgmVerOf(s0));
+  const key=want?want+(useSync?':sync':''):null;
+  if(key!==BG.want){BG.want=key;BG.list.forEach(a=>{if(a.key!==key)a.fade=true})}
+  if(want&&s0){
+    const ver=bgmVerOf(s0);
+    BG.list.forEach(a=>{if(a.key===key&&!a.fade&&a.ver!==ver)a.fade=true});
+    if(!BG.pend&&!BG.list.some(a=>a.key===key&&!a.fade)){
+      if(useSync){
+        BG.pend=bgmLoadBuf(want).then(r=>{
+          BG.pend=null;
+          if(!r||BG.want!==key||BG.list.some(a=>a.key===key&&!a.fade))return;
+          const gn=G2get();if(gn.status!=='running')return;
+          const m=bgmMakeSynced(s0,r.buf,gn.qStart,c.delay||0);
+          BG.list.push({slot:want,key,kind:'buf',ver,v:0,fade:false,...m});
+        }).catch(e=>{console.warn('bgm sync',e);BG.pend=null;BG.failVer=ver});
+      }else{
+        BG.pend=bgmSrc(want).then(r=>{
+          BG.pend=null;
+          if(!r||BG.want!==key||BG.list.some(a=>a.key===key&&!a.fade))return;
+          const el=new Audio(r.url);el.loop=true;el.volume=0;el.preload='auto';
+          BG.list.push({slot:want,key,kind:'el',ver:r.ver,el,v:0,fade:false});
+        }).catch(()=>{BG.pend=null});
+      }
     }
   }
   if(!BG.list.length)return;
-  const duck=bgmDuck();
+  const duck=bgmDuck(useSync);
   BG.list=BG.list.filter(a=>{
     const s=c.slots[a.slot]||{};
-    const tgt=(!a.fade&&a.slot===want)?Math.min(1,c.vol*(s.vol==null?1:s.vol)*duck):0;
+    const tgt=(!a.fade&&a.key===key)?Math.min(1,c.vol*(s.vol==null?1:s.vol)*duck):0;
     a.v+=(tgt-a.v)*0.06;
-    a.el.volume=Math.max(0,Math.min(1,a.v));
-    if(BG.unlocked&&tgt>0&&a.el.paused)a.el.play().catch(()=>{});
-    if(a.fade&&a.v<0.004){a.el.pause();return false}
+    const v=Math.max(0,Math.min(1,a.v));
+    if(a.kind==='buf')a.gain.gain.value=v;
+    else{a.el.volume=v;if(BG.unlocked&&tgt>0&&a.el.paused)a.el.play().catch(()=>{})}
+    if(a.fade&&a.v<0.004){
+      if(a.kind==='buf'){try{a.src.stop();a.src.disconnect();a.gain.disconnect()}catch(e){}}else a.el.pause();
+      return false;
+    }
     return true;
   });
 }
+/* ---------- 對拍工具（後台） ---------- */
+function bgmFit(pos){ // 以打拍子的位置（秒）估算 BPM 與第一拍位置
+  if(pos.length<8)return null;
+  const d=[];for(let i=1;i<pos.length;i++){const x=pos[i]-pos[i-1];if(x>0.3&&x<1.6)d.push(x)}
+  if(d.length<6)return null;
+  d.sort((a,b)=>a-b);let per=d[Math.floor(d.length/2)];
+  for(let it=0;it<3;it++){
+    const idx=pos.map(p=>Math.round((p-pos[0])/per)),n=pos.length;
+    const mx=idx.reduce((a,b)=>a+b,0)/n,my=pos.reduce((a,b)=>a+b,0)/n;
+    let sxx=0,sxy=0;for(let i=0;i<n;i++){sxx+=(idx[i]-mx)**2;sxy+=(idx[i]-mx)*(pos[i]-my)}
+    if(!sxx)return null;per=sxy/sxx;
+    var c0=my-per*mx;
+  }
+  const off=c0-Math.floor(c0/per)*per;
+  return {bpm:Math.round(60/per*100)/100,off:Math.round(off*1000)/1000};
+}
+window.__bgmFit=bgmFit;
+const BGT={taps:[],audio:null,slot:null,prev:null};
+function bgmSyncRead(row){
+  return {sync:row.querySelector('.bgmSyncOn').checked,bpm:parseFloat(row.querySelector('.bgmBpm').value)||G2_SYNC_BPM,off:Math.max(0,parseFloat(row.querySelector('.bgmOff').value)||0),loop:Math.max(0,parseInt(row.querySelector('.bgmLoop').value,10)||0)};
+}
+function bgmStopPrev(){
+  if(BGT.prev){const p=BGT.prev;BGT.prev=null;try{p.src.stop();p.src.disconnect();p.gain.disconnect()}catch(e){}}
+}
+async function bgmPreview(row,restart){
+  const slot='g2';
+  if(BGT.prev&&!restart){bgmStopPrev();setText(row.querySelector('.bgmSyncMsg'),'已停止預覽');return}
+  bgmStopPrev();
+  if(!au.ensure()||!au.running()){toast('請先點一下頁面啟用聲音再試');return}
+  const sl={...bgmCfg().slots[slot],...bgmSyncRead(row)};
+  if(!bgmCfg().slots[slot]){toast('請先上傳或設定遊戲二的音樂');return}
+  const r=await bgmLoadBuf(slot).catch(()=>null);
+  if(!r){toast('無法載入音樂（網址型音樂需允許跨來源存取）');return}
+  const anchor=syncNow()+800,m=bgmMakeSynced(sl,r.buf,anchor,0);
+  m.gain.gain.value=bgmCfg().vol;BGT.prev=m;
+  // 同時在遊戲拍點上打節拍器（每拍一聲、每小節一聲高音）：聽節拍器和音樂的拍子有沒有對上
+  const pg=60/G2_SYNC_BPM,t0=au.now()+(anchor-syncNow())/1000;
+  for(let j=0;j<160;j++)au.tick(t0+j*pg,j%4===0,0.9);
+  setText(row.querySelector('.bgmSyncMsg'),'預覽中：滴答聲是遊戲的拍子（每小節第一聲較高）。聽音樂的拍子是否和滴答聲重疊；偏早或偏晚就用 ±10ms 微調。');
+}
+
 /* ---------- 後台 ---------- */
 function bgmWire(){
   document.addEventListener('pointerdown',()=>{BG.unlocked=true},true);
   const tab=$('tab-bgm');
+  tab.addEventListener('pointerdown',e=>{const b=e.target.closest('.bgmTapBtn');if(b&&BGT.audio){e.preventDefault();BGT.taps.push(BGT.audio.currentTime);setText(b.parentNode.querySelector('.bgmTapN'),'已點 '+BGT.taps.length+' 下')}});
   tab.addEventListener('change',e=>{
     const t=e.target;
     if(t.classList.contains('bgmfile')&&t.files[0]){bgmUpload(t.closest('.bgmrow').dataset.slot,t.files[0]);t.value=''}
     else if(t.id==='bgmOn')BGM.patch({on:t.checked});
     else if(t.id==='bgmVol')BGM.patch({vol:t.value/100});
+    else if(t.id==='bgmDelay')BGM.patch({delay:Math.max(0,parseInt(t.value,10)||0)});
     else if(t.id==='bgmDuck')BGM.patch({duck:t.value/100});
     else if(t.classList.contains('bgmsv')){const slot=t.closest('.bgmrow').dataset.slot,sl=bgmCfg().slots[slot];if(sl)BGM.patch({slots:{...bgmCfg().slots,[slot]:{...sl,vol:t.value/100}}})}
   });
@@ -3124,13 +3218,14 @@ async function bgmUpload(slot,file){
       await S.db.doc('bgm/'+slot+'_'+ver+'_'+i).set({d:b64.slice(i*CH,(i+1)*CH)});
     }
     const old=bgmCfg().slots[slot];
-    BGM.patch({slots:{...bgmCfg().slots,[slot]:{src:'db',name:file.name,mime:file.type||'audio/mpeg',n,ver,size:file.size,vol:old&&old.vol!=null?old.vol:1}}});
+    BGM.patch({slots:{...bgmCfg().slots,[slot]:{src:'db',name:file.name,mime:file.type||'audio/mpeg',n,ver,size:file.size,vol:old&&old.vol!=null?old.vol:1,sync:old&&old.sync,bpm:old&&old.bpm,off:old&&old.off,loop:old&&old.loop}}});
     setText(msg,'已上傳：'+file.name);toast('背景音樂已上傳');
     if(old&&old.src==='db')bgmDropChunks(slot,old);
   }catch(e){setText(msg,'上傳失敗：'+((e&&e.message)||e));toast('上傳失敗')}
 }
 async function bgmDropChunks(slot,s){for(let i=0;i<s.n;i++){try{await S.db.doc('bgm/'+slot+'_'+s.ver+'_'+i).delete()}catch(e){}}}
 async function bgmAdminAction(d,el){
+  if(['bgmSaveSync','bgmNudge','bgmPrev','bgmTap','bgmTapDone','bgmTapCancel'].includes(d))return bgmSyncAction(d,el);
   const slot=el.closest('.bgmrow')&&el.closest('.bgmrow').dataset.slot;
   if(d==='bgmUrl'){
     const url=el.closest('.bgmrow').querySelector('.bgmurl').value.trim();
@@ -3153,7 +3248,7 @@ async function bgmAdminAction(d,el){
     requestRender();
   }
 }
-function renderAdminBgm(){
+function renderAdminBgm0(){
   const c=bgmCfg(),rows=$('bgmRows');
   if(!rows._built){
     rows._built=true;
@@ -3166,6 +3261,47 @@ function renderAdminBgm(){
     const sv=r.querySelector('.bgmsv');if(document.activeElement!==sv)sv.value=Math.round(((s&&s.vol!=null)?s.vol:1)*100);
     setText(r.querySelector('[data-do="bgmTest"]'),BG.testSlot===r.dataset.slot?'停止':'試聽');
   });
+}
+
+const BGM_SYNC_HTML='<div class="bgmsync" style="margin-top:8px;padding:10px;background:var(--bg2);border-radius:10px"><label style="margin:0"><input type="checkbox" class="bgmSyncOn"> 對拍模式：遊戲二比賽中，音樂與題目的 85 BPM 拍子鎖定</label><div class="rowx" style="margin-top:6px"><label style="margin:0">音樂速度 BPM</label><input class="bgmBpm" type="number" step="0.01" style="width:90px"><label style="margin:0">第一拍位置（秒）</label><input class="bgmOff" type="number" step="0.001" style="width:100px"><button class="btn sm" data-do="bgmNudge" data-n="-10">−10ms</button><button class="btn sm" data-do="bgmNudge" data-n="10">+10ms</button><label style="margin:0">循環拍數（0＝自動）</label><input class="bgmLoop" type="number" style="width:70px"></div><div class="rowx" style="margin-top:6px"><button class="btn sm" data-do="bgmTap">🖐 打拍子測速</button><button class="btn sm primary" data-do="bgmPrev">👂 對拍預覽</button><button class="btn sm good" data-do="bgmSaveSync">儲存對拍設定</button></div><div class="bgmTapBox hide rowx" style="margin-top:8px"><button class="btn bgmTapBtn" style="font-size:30px;padding:18px 44px">點</button><span class="bgmTapN muted"></span><button class="btn sm" data-do="bgmTapDone">完成</button><button class="btn sm" data-do="bgmTapCancel">取消</button></div><div class="muted bgmSyncMsg" style="font-size:12.5px;margin-top:6px">先上傳音樂，再用「打拍子測速」或手動輸入速度與第一拍位置。</div></div>';
+const bgmSyncRow=()=>document.querySelector('.bgmrow[data-slot="g2"]');
+async function bgmSyncAction(d,el){
+  const row=bgmSyncRow();if(!row)return;
+  const msg=row.querySelector('.bgmSyncMsg');
+  if(d==='bgmSaveSync'){
+    const old=bgmCfg().slots.g2;if(!old){toast('請先上傳或設定遊戲二的音樂');return}
+    BGM.patch({slots:{...bgmCfg().slots,g2:{...old,...bgmSyncRead(row)}}});toast('對拍設定已儲存');
+  }else if(d==='bgmNudge'){
+    const o=row.querySelector('.bgmOff');o.value=Math.max(0,(parseFloat(o.value)||0)+(+el.dataset.n)/1000).toFixed(3);
+    if(BGT.prev)bgmPreview(row,true);
+  }else if(d==='bgmPrev'){bgmPreview(row,false)}
+  else if(d==='bgmTap'){
+    const r=await bgmSrc('g2');if(!r){toast('請先上傳或設定遊戲二的音樂');return}
+    if(BGT.audio)BGT.audio.pause();
+    bgmStopPrev();BGT.taps=[];BGT.audio=new Audio(r.url);BGT.audio.volume=bgmCfg().vol;BGT.audio.play().catch(()=>toast('無法播放'));
+    row.querySelector('.bgmTapBox').classList.remove('hide');
+    setText(row.querySelector('.bgmTapN'),'請跟著音樂的拍子點（至少 16 下），點完按「完成」');
+  }else if(d==='bgmTapDone'||d==='bgmTapCancel'){
+    if(BGT.audio){BGT.audio.pause();BGT.audio=null}
+    row.querySelector('.bgmTapBox').classList.add('hide');
+    if(d==='bgmTapDone'){
+      const fit=bgmFit(BGT.taps);
+      if(!fit){toast('點的次數不夠或不穩，請再試一次');return}
+      row.querySelector('.bgmBpm').value=fit.bpm;row.querySelector('.bgmOff').value=fit.off.toFixed(3);
+      setText(msg,'測得速度約 '+fit.bpm+' BPM、第一拍在 '+fit.off.toFixed(3)+' 秒。請按「對拍預覽」檢查，再用 ±10ms 微調，最後按「儲存對拍設定」。');
+    }
+  }
+}
+function renderAdminBgm(){
+  renderAdminBgm0();
+  const c=bgmCfg(),row=bgmSyncRow();if(!row)return;
+  if(!row.querySelector('.bgmsync'))row.insertAdjacentHTML('beforeend',BGM_SYNC_HTML);
+  if(!row._f&&S.loaded.bgm){
+    row._f=1;const s=c.slots.g2||{};
+    row.querySelector('.bgmSyncOn').checked=!!s.sync;
+    row.querySelector('.bgmBpm').value=s.bpm||G2_SYNC_BPM;row.querySelector('.bgmOff').value=(s.off||0).toFixed(3);row.querySelector('.bgmLoop').value=s.loop||0;
+    $('bgmDelay').value=c.delay||0;
+  }
 }
 
 function roleSummary(t){const c=roleCounts(t);return '城'+c.lord+' 戰'+c.warrior+' 法'+c.mage+(c.none?' 未選'+c.none:'')}
