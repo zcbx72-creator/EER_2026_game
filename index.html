@@ -386,6 +386,21 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
 #tab-bgm input[type=range]{width:160px;padding:0}
 #tab-bgm input[type=file]{width:auto;flex:1;min-width:200px}
 #tab-bgm .bgmsync input[type=number]{width:96px}
+.mguide div.cdon{background:color-mix(in srgb,var(--bad) 22%,var(--bg2));font-weight:700}
+
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,28px);height:min(48vh,440px);margin:10px auto;max-width:960px;transition:height .6s}
+.podium.small{height:min(30vh,260px)}
+.pod{flex:1;max-width:280px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.pod.show{opacity:1;transform:none}
+.pod .nm{font-size:clamp(20px,3.2vw,48px);font-weight:900;text-align:center}
+.pod .sc{font-size:clamp(16px,2.2vw,32px);color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:6px}
+.pod .blk{width:100%;border-radius:16px 16px 0 0;display:grid;place-items:center;font-size:clamp(36px,6vw,90px);background:var(--c);box-shadow:var(--shadow)}
+.pod.p1 .blk{height:min(26vh,240px);--c:#e0b020}.pod.p2 .blk{height:min(19vh,170px);--c:#aab3c2}.pod.p3 .blk{height:min(14vh,125px);--c:#c98450}
+.podium.small .pod .blk{height:60px!important;font-size:34px}
+.pod.champ .nm{color:var(--accent);animation:pop .9s both}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti span{position:absolute;top:-8vh;animation-name:aw-fall;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes aw-fall{to{transform:translateY(115vh) rotate(540deg)}}
 </style>
 </head>
 <body>
@@ -481,6 +496,10 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
   </div>
 </section>
 
+<section id="vAw" class="view">
+  <div class="card"><h2 style="text-align:center">🏆 頒獎典禮</h2><div id="awBody" style="margin-top:10px"></div></div>
+</section>
+
 <section id="vSc" class="view">
   <div class="card"><h2 style="text-align:center">📊 目前分數戰況</h2><div id="scBody" style="margin-top:10px"></div></div>
 </section>
@@ -498,6 +517,16 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
     <div id="g3sReveal" class="hide"><div class="g3sub" id="g3sBossLbl">老闆的吉祥話</div><div id="g3sBoss" class="g3boss"></div><div id="g3sRows" class="g3rows"></div></div>
     <div id="g3sWall" class="hide"><div id="g3sWallN" class="g3sh" style="font-size:clamp(26px,3.4vw,46px)"></div><div id="g3sWallBoss"></div><div id="g3sCloud" class="g3cloud"></div></div>
     <div id="g3sEnd" class="hide g3end"><div class="g3frame"><div class="g3bigsheep">🐑</div><div class="g3endt">羊年大吉・新年快樂</div><div class="g2info">📸 全員合照時間！</div></div><div id="g3sEndBoss"></div><div id="g3sEndCloud" class="g3cloud"></div></div>
+  </div>
+  <div id="sAw" class="hide">
+    <div id="awHead" class="g3sh"></div>
+    <div id="awPodium" class="podium">
+      <div id="awP2" class="pod p2"><div class="nm"></div><div class="sc"></div><div class="blk"></div></div>
+      <div id="awP1" class="pod p1"><div class="nm"></div><div class="sc"></div><div class="blk"></div></div>
+      <div id="awP3" class="pod p3"><div class="nm"></div><div class="sc"></div><div class="blk"></div></div>
+    </div>
+    <div id="awTable" class="hide"></div>
+    <div id="awConf" class="confetti"></div>
   </div>
   <div id="sSc" class="hide"><div id="sScBody"></div></div>
   <div id="sOther" class="hide card center-text" style="font-size:32px;padding:50px"></div>
@@ -534,7 +563,8 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
     <div class="card">
       <h3>目前畫面</h3>
       <p class="muted" style="margin:6px 0">所有使用者與公屏目前顯示：<b id="aCurrent"></b></p>
-      <div class="rowx"><button class="btn" data-do="toLobby">🏠 大廳</button><button class="btn primary" data-do="toScores">📊 分數戰況</button><button class="btn" data-do="toGame" data-g="g1">遊戲一</button><button class="btn" data-do="toGame" data-g="g2">遊戲二</button><button class="btn" data-do="toGame" data-g="g3">遊戲三</button></div>
+      <div class="rowx"><button class="btn" data-do="toLobby">🏠 大廳</button><button class="btn primary" data-do="toScores">📊 分數戰況</button><button class="btn" data-do="toGame" data-g="g1">遊戲一</button><button class="btn" data-do="toGame" data-g="g2">遊戲二</button><button class="btn" data-do="toGame" data-g="g3">遊戲三</button><button class="btn primary" data-do="toAwards">🏆 頒獎畫面</button></div>
+      <div class="rowx" style="margin-top:8px"><span class="muted" style="font-size:13px">頒獎進度：</span><button class="btn sm" data-do="awStage" data-s="0">待機</button><button class="btn sm" data-do="awStage" data-s="1">揭曉第 3 名</button><button class="btn sm" data-do="awStage" data-s="2">揭曉第 2 名</button><button class="btn sm" data-do="awStage" data-s="3">揭曉冠軍</button><button class="btn sm" data-do="awStage" data-s="4">完整名次</button></div>
     </div>
     <div class="card"><h3>各桌登記狀況</h3><div id="aSummary" style="margin-top:8px"></div></div>
   </div>
@@ -595,10 +625,10 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
         <div><label>終極攻擊傷害</label><input id="rMbD" type="number" min="1"></div>
         <div><label>補血咒語（4 音節）</label><input id="rMhP"></div>
         <div><label>補血量</label><input id="rMhD" type="number" min="1"></div>
-        <div><label>普通攻擊施放後冷卻（秒）</label><input id="rMnDl" type="number" step="0.1" min="0"></div>
-        <div><label>強力攻擊施放後冷卻（秒）</label><input id="rMaDl" type="number" step="0.1" min="0"></div>
-        <div><label>終極攻擊施放後冷卻（秒）</label><input id="rMbDl" type="number" step="0.1" min="0"></div>
-        <div><label>補血咒施放後冷卻（秒）</label><input id="rMhDl" type="number" step="0.1" min="0"></div>
+        <div><label>普通攻擊自己的冷卻（秒）</label><input id="rMnDl" type="number" step="0.1" min="0"></div>
+        <div><label>強力攻擊自己的冷卻（秒）</label><input id="rMaDl" type="number" step="0.1" min="0"></div>
+        <div><label>終極攻擊自己的冷卻（秒）</label><input id="rMbDl" type="number" step="0.1" min="0"></div>
+        <div><label>補血咒自己的冷卻（秒）</label><input id="rMhDl" type="number" step="0.1" min="0"></div>
       </div>
       <div class="rowx" style="margin-top:12px"><button class="btn primary" data-do="g1SaveCfg">儲存設定</button><span class="muted" style="font-size:13px">咒語只能用「趴」「碰」，且不能是另一個咒語的開頭</span></div>
     </div>
@@ -922,8 +952,8 @@ async function init(){
   const poll=setInterval(()=>{if(S.loaded.meta&&S.loaded.players&&S.loaded.g1){clearInterval(poll);S.ready=true;requestRender()}},100);
   wire();
   setInterval(requestRender,250);
-  setInterval(hostTick,500);
-  setInterval(lockLoop,2000);
+  if(!startTicker()){setInterval(hostTick,500);setInterval(lockLoop,2000)}
+  
   window.addEventListener('hashchange',requestRender);
   requestAnimationFrame(rafLoop);
 }
@@ -944,7 +974,8 @@ function renderPlayer(){
   const me=myPlayer(),m=meta(),g=G1get();
   if(!me){show('vLogin');renderLogin();$('ovP').classList.remove('on');return}
   const g2=Gget('g2'),g3=Gget('g3');
-  if(m.current==='scores'){show('vSc');$('ovP').classList.remove('on');renderScoresP(me)}
+  if(m.current==='awards'){show('vAw');$('ovP').classList.remove('on');renderAwP(me)}
+  else if(m.current==='scores'){show('vSc');$('ovP').classList.remove('on');renderScoresP(me)}
   else if(m.current==='g1'&&(g.status==='running'||g.status==='ended')){show('vG1P');renderG1P(me,g)}
   else if(m.current==='g2'&&g2.status!=='idle'){show('vG2P');$('ovP').classList.remove('on');renderG2P(me,g2)}
   else if(m.current==='g3'&&g3.status!=='idle'){show('vG3P');$('ovP').classList.remove('on');renderG3P(me,G3get())
@@ -1009,7 +1040,7 @@ function renderG1P(me,g){
   const rd=myRoleDoc();
   const rkey=rd?rd.role+'_'+rd.ts:'';
   if(rkey!==RL.key){
-    RL.key=rkey;RL.cd={};RL.cdt={};RL.mbuf='';RL.alloc=false;RL.mlock=0;
+    RL.key=rkey;RL.cd={};RL.cdt={};RL.mbuf='';RL.alloc=false;RL.mcd={};
     if(rd&&S.local&&S.local.rts!==rd.ts){S.local.wt=0;S.local.rts=rd.ts;S.dirty=true;scheduleFlush()}
   }
   setText($('pStatus'),g.status==='ended'?'遊戲已結束':(dead?'你的城堡已淪陷':(g1Shielded(team)?'🛡 防禦中！攻擊無效':'守護城堡，擊敗敵人！')));
@@ -1179,11 +1210,12 @@ function renderScreen(){
   const m=meta(),g=G1get();
   const inG1=m.current==='g1'&&g.status!=='idle';
   const inOther=false;
-  const g3s=G3get(),inG3=m.current==='g3'&&g3s.status!=='idle',inSc=m.current==='scores';
+  const g3s=G3get(),inG3=m.current==='g3'&&g3s.status!=='idle',inSc=m.current==='scores',inAw=m.current==='awards';
   const g2s=Gget('g2'),inG2=m.current==='g2'&&g2s.status!=='idle';
-  $('sLobby').classList.toggle('hide',inG1||inOther||inG2||inG3||inSc);
+  $('sLobby').classList.toggle('hide',inG1||inOther||inG2||inG3||inSc||inAw);
   $('sG3').classList.toggle('hide',!inG3);
   $('sSc').classList.toggle('hide',!inSc);
+  $('sAw').classList.toggle('hide',!inAw);
   $('sSound').classList.toggle('hide',au.running());
   $('sG2').classList.toggle('hide',!inG2);
   $('sG1').classList.toggle('hide',!inG1);
@@ -1202,6 +1234,8 @@ function renderScreen(){
     renderScreenG2(g2s);
   }else if(inG3){
     setText($('sTitle'),'🐑 羊年吉祥話');setText($('sInfo'),'');renderScreenG3(g3s);
+  }else if(inAw){
+    setText($('sTitle'),'🏆 頒獎典禮');setText($('sInfo'),'');renderScreenAw();
   }else if(inSc){
     setText($('sTitle'),'📊 分數戰況');setText($('sInfo'),'');renderScreenSc();
   }else if(inOther){
@@ -1270,7 +1304,7 @@ function renderAdmin(){
   const lb=$('lockBadge');setText(lb,H.lock?'● 主控中':'○ 非主控（另一個後台視窗在主控）');lb.className='badge '+(H.lock?'on':'off');
   const rs=$('aRegState');setText(rs,m.regOpen?'登記開放中':'登記已結束');rs.className='badge '+(m.regOpen?'on':'off');
   const ti=$('aTables');if(document.activeElement!==ti&&ti.value!==String(m.tables))ti.value=m.tables;
-  setText($('aCurrent'),{lobby:'大廳（等待畫面）',scores:'分數戰況',g1:'遊戲一',g2:'遊戲二',g3:'遊戲三'}[m.current]||m.current);
+  setText($('aCurrent'),{lobby:'大廳（等待畫面）',scores:'分數戰況',awards:'頒獎畫面',g1:'遊戲一',g2:'遊戲二',g3:'遊戲三'}[m.current]||m.current);
   const ps=validPlayers();
   setHTML($('aSummary'),'<table class="t"><tr><th>桌號</th><th>人數</th><th>名單</th></tr>'+Array.from({length:m.tables},(_,i)=>{const l=ps.filter(p=>+p.table===i+1);return '<tr><td>'+tName(i+1)+'</td><td>'+l.length+'</td><td>'+l.map(p=>esc(p.name)).join('、')+'</td></tr>'}).join('')+'</table><p class="muted">總計 '+ps.length+' 人</p>');
   setText($('aPCount'),'（'+ps.length+' 人）');
@@ -1349,7 +1383,7 @@ async function adminAction(el){
       if(await askConfirm('確定重設遊戲一？目前的戰況與角色會清除（歷史結算紀錄保留）。','重設')){MINI.replace({status:'none'});await g1ClearDocs();G1.replace({status:'idle'});S.local=null;toast('遊戲一已重設')}
       break;
     case 'g3Save':case 'g3Open':case 'g3Close':case 'g3Calc':case 'g3Stage':case 'g3Hide':case 'g3Reset':case 'g3BOpen':case 'g3BClose':case 'g3HideM':await g3AdminAction(d,el);break;
-    case 'scSaveMax':case 'scAdj':case 'toScores':case 'toGame':await scAdminAction(d,el);break;
+    case 'scSaveMax':case 'scAdj':case 'toScores':case 'toGame':case 'toAwards':case 'awStage':await scAdminAction(d,el);break;
     case 'bgmUrl':case 'bgmTest':case 'bgmClear':case 'bgmSaveSync':case 'bgmNudge':case 'bgmPrev':case 'bgmTap':case 'bgmTapDone':case 'bgmTapCancel':await bgmAdminAction(d,el);break;
     case 'g1Start':await startGame1();break;
     case 'g1End':{const g=G1get();if(g.status!=='running'){toast('遊戲不在進行中');break}if(await askConfirm('確定要結束遊戲一？','結束遊戲'))endGame('manual');break}
@@ -1409,9 +1443,20 @@ function finalizeG1(){
   HIST.patch({list:((HIST.data&&HIST.data.list)||[]).concat([{round,ts:Date.now(),reason:g.reason,ranking:result,mvp}])});
   META.patch({current:'g1'});
 }
+/* 主控計時：用 Web Worker 當時鐘，後台分頁被放到背景時也不會被瀏覽器降速（否則題目會停住，之後又一口氣補跑） */
+function startTicker(){
+  try{
+    const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},250)'],{type:'application/javascript'})));
+    let n=0;
+    w.onmessage=()=>{n++;if(n%2===0)hostTick();if(n%8===0)lockLoop()};
+    return true;
+  }catch(e){console.warn('worker ticker unavailable',e);return false}
+}
 function hostTick(){
   if(!S.adminOpen||!H.lock||!G1)return;
   const now=Date.now();
+  if(H.lastTick&&now-H.lastTick>5000)toast('主控曾暫停 '+Math.round((now-H.lastTick)/1000)+' 秒，已自動補正');
+  H.lastTick=now;
   if(now-H.hb>2000){H.hb=now;HB.patch({t:now})}
   try{g2Tick();g3Tick()}catch(e){console.error(e)}
   const g=G1get();
@@ -2194,7 +2239,7 @@ function g2Tick(){
     const plan=g2PlanOf(q),el=(now-g.pStart)/1000;
     if(el>=plan.end){
       if(g.pn>=G2_PQ.length-1)GS.g2.patch({status:g.prev||'idle',pn:0});
-      else GS.g2.patch({pn:g.pn+1,pStart:g.pStart+Math.round(plan.end*1000)});
+      else GS.g2.patch({pn:g.pn+1,pStart:Math.max(g.pStart+Math.round(plan.end*1000),now+1500)});
     }
     return;
   }
@@ -2203,7 +2248,11 @@ function g2Tick(){
   if(g.committed!==g.n&&el>=plan.collect){g2Commit(g,plan);return}
   if(g.committed===g.n&&el>=plan.end){
     if(g.n>=G2_LAST)GS.g2.patch({status:'ended',endedAt:now});
-    else GS.g2.patch({n:g.n+1,qStart:g.qStart+Math.round(plan.end*1000)});
+    else{
+      let ns=g.qStart+Math.round(plan.end*1000);
+      if(ns<now+1500){const barMs=4*plan.beat*1000;ns=Math.round(ns+Math.ceil((now+1500-ns)/barMs)*barMs)}
+      GS.g2.patch({n:g.n+1,qStart:ns});
+    }
   }
 }
 function g2Commit(g,plan){
@@ -2485,7 +2534,7 @@ const ROLE_DESC={
   lord:'強力攻擊（有冷卻）＋ 2 次防禦＋調配盤。每組限 1 位。',
   warrior:'快速連擊，累積點擊越多攻擊力越高。',
   mage:'按「趴」「碰」唱咒語：攻擊與補血。節奏要連貫。'};
-let RL={key:'',cd:{},cdt:{},mbuf:'',mlast:0,hint:'',hintBad:false,hintT:0,alloc:false};
+let RL={key:'',cd:{},cdt:{},mcd:{},mbuf:'',mlast:0,hint:'',hintBad:false,hintT:0,alloc:false};
 const myRoleDoc=()=>{const d=S.g1r[S.deviceId];return d&&d.round===G1get().round?d:null};
 const shieldUntil=t=>{const d=S.g1s[t];return d&&d.round===G1get().round?(d.until||0):0};
 const g1Shielded=t=>syncNow()<shieldUntil(t);
@@ -2566,14 +2615,16 @@ function g1Act(kind){
 }
 function g1Mage(ch,cfg,now){
   const pats=g1Pats(cfg);
-  if(now<(RL.mlock||0)){g1Hint('咒語冷卻中…',true);return}
   au.fx(ch==='趴'?'pa':'peng');
   if(RL.mbuf&&now-RL.mlast>cfg.mGap*1000){RL.mbuf='';g1Hint('太慢了，重來！',true);au.fx('fail',0.08)}
   RL.mlast=now;
   const cand=RL.mbuf+ch,hit=pats.find(x=>x.p===cand);
   if(hit){
-    RL.mbuf='';au.fx(hit.t==='heal'?'heal':'spell',0.1);
-    {const dl=(hit.dl||0)*1000;if(dl>0){RL.mlock=now+dl;RL.mlockT=dl}}
+    RL.mbuf='';
+    RL.mcd=RL.mcd||{};
+    if(now<(RL.mcd[hit.id]||0)){g1Hint(hit.name+' 冷卻中…',true);au.fx('fail',0.08);return}   // 只有這一個咒語在冷卻，其他咒語照常可以放
+    au.fx(hit.t==='heal'?'heal':'spell',0.1);
+    if(hit.dl>0)RL.mcd[hit.id]=now+hit.dl*1000;
     if(hit.t==='heal'){S.local.b=(S.local.b||0)+hit.d;S.dirty=true;scheduleFlush();g1Hint('✨ '+hit.name+' +'+hit.d+' 城堡血量');requestRender();return}
     if(!S.target){g1Hint('咒語成功，但沒有攻擊目標',true);return}
     if(g1Shielded(S.target)){g1Hint('對方防禦中，攻擊無效！',true);return}
@@ -2614,8 +2665,9 @@ function g1UiFrame(){
     const mx=Math.max(...g1Pats(cfg).map(x=>[...x.p].length));
     const dots=[];for(let i=0;i<mx;i++)dots.push('<i class="'+(i<[...buf].length?'on':'')+'"></i>');
     setHTML($('mProg'),dots.join(''));
-    setHTML($('mGuide'),g1Pats(cfg).map(x=>'<div><span>'+x.name+'：'+x.p+'</span><span>'+(x.t==='heal'?'+':'-')+x.d+'　冷卻 '+x.dl+' 秒</span></div>').join(''));
-    ['m0','m1'].forEach(k=>{const b=pa.querySelector('[data-r="'+k+'"]');if(!b)return;let f=b.querySelector('.cdf');if(!f){f=document.createElement('i');f.className='cdf';b.insertBefore(f,b.firstChild)}const left=Math.max(0,(RL.mlock||0)-now),w=left>0?Math.round(left/(RL.mlockT||1)*100)+'%':'0%';if(f._w!==w){f._w=w;f.style.width=w}});
+    setHTML($('mGuide'),g1Pats(cfg).map(x=>{
+      const left=Math.max(0,((RL.mcd||{})[x.id]||0)-now);
+      return '<div class="'+(left>0?'cdon':'')+'"><span>'+x.name+'：'+x.p+'</span><span>'+(left>0?'冷卻 '+(left/1000).toFixed(1)+' 秒':(x.t==='heal'?'+':'-')+x.d+'　冷卻 '+x.dl+' 秒')+'</span></div>'}).join(''));
   }
   const h=$('pHint');
   if(performance.now()<RL.hintT){setText(h,RL.hint);h.className='phint '+(RL.hintBad?'bad':'ok')}else{setText(h,'');h.className='phint'}
@@ -2974,6 +3026,8 @@ async function scAdminAction(d,el){
       const r=await openModal({title:tName(t)+'　手動加減分',text:'輸入要加（正數）或扣（負數）的分數；目前調整值為 '+cur,fields:[{type:'number',label:'調整值（會取代目前的調整值）',value:String(cur)}],ok:'儲存'});
       if(!r)break;SC.patch({adj:{...(SC.data.adj||{}),[t]:parseInt(r.values[0],10)||0}});toast('已更新');break}
     case 'toScores':META.patch({current:'scores'});toast('已切換為分數戰況');break;
+    case 'toAwards':if(META.data.current!=='awards')SC.patch({awStage:0,awAt:Date.now()});META.patch({current:'awards'});toast('已切換為頒獎畫面');break;
+    case 'awStage':SC.patch({awStage:+el.dataset.s,awAt:Date.now()});META.patch({current:'awards'});break;
     case 'toGame':META.patch({current:el.dataset.g});toast('已切換畫面');break;
   }
 }
@@ -2993,7 +3047,7 @@ function sfxOnce(key,name){if(SFX.k[key])return;SFX.k[key]=1;au.fx(name)}
 function sfxFrame(){
   if(!au.running()||!$('vScreen').classList.contains('on'))return;
   const m=meta(),now=syncNow();
-  if(SFX.cur!==m.current){if(SFX.cur!=null&&m.current==='scores')au.fx('whoosh');SFX.cur=m.current}
+  if(SFX.cur!==m.current){if(SFX.cur!=null&&(m.current==='scores'||m.current==='awards'))au.fx('whoosh');SFX.cur=m.current}
   if(m.current==='g1'){
     const g=G1get();
     if(g.status==='running'){
@@ -3012,6 +3066,11 @@ function sfxFrame(){
       SFX.elim=null;
       if(g.status==='ended'){sfxOnce('g1end'+g.round,'gong');if(g.showResult)sfxOnce('g1res'+g.round,'fanfare')}
     }
+  }else if(m.current==='awards'){
+    const st=awStage(),at=(SC.data&&SC.data.awAt)||0;
+    if(st===1||st===2)sfxOnce('aw'+st+'_'+at,'ding');
+    else if(st===3)sfxOnce('aw3_'+at,'fanfare');
+    else if(st===4)sfxOnce('aw4_'+at,'chime');
   }else if(m.current==='g2'){
     const g=G2get();
     if(g.status==='running'&&G2_Q[g.n]){
@@ -3050,16 +3109,17 @@ function sfxFrame(){
 /* ===================================================================
    背景音樂：只在公屏播放；檔案可上傳到資料庫（分段存放）或貼網址
    =================================================================== */
-const BGM_SLOTS=[['lobby','等待／大廳'],['g1','遊戲一'],['g2','遊戲二'],['g3','遊戲三（填寫中）'],['awards','頒獎／分數戰況'],['wall','祝福牆／Ending']];
+const BGM_SLOTS=[['lobby','等待／大廳'],['g1','遊戲一'],['g2','遊戲二'],['g3','遊戲三（填寫中）'],['standings','分數戰況（戰況分析）'],['result','各場成績公布（遊戲一、二、三的結算揭曉；沒設定就用「分數戰況」）'],['awards','頒獎典禮'],['wall','祝福牆／Ending']];
 const BG={list:[],want:null,cache:{},loading:{},unlocked:false,test:null,testSlot:null,pend:null};
 window.__BG=BG;
 const bgmCfg=()=>({on:true,vol:0.6,duck:0.25,slots:{},...((BGM&&BGM.data)||{})});
 function bgmWant(){
-  const m=meta();
-  if(m.current==='scores')return 'awards';
-  if(m.current==='g1'){const g=G1get();if(g.status==='ended'&&g.showResult)return 'awards';return g.status==='idle'?'lobby':'g1'}
-  if(m.current==='g2'){const g=G2get();if(g.status==='ended'&&g.showResult)return 'awards';return g.status==='idle'?'lobby':'g2'}
-  if(m.current==='g3'){const g=G3get();if(g.stage>=2)return 'wall';if(g.stage===1)return 'awards';return g.status==='idle'?'lobby':'g3'}
+  const m=meta(),sl=bgmCfg().slots,res=sl.result?'result':'standings';
+  if(m.current==='scores')return 'standings';
+  if(m.current==='awards')return 'awards';
+  if(m.current==='g1'){const g=G1get();if(g.status==='ended'&&g.showResult)return res;return g.status==='idle'?'lobby':'g1'}
+  if(m.current==='g2'){const g=G2get();if(g.status==='ended'&&g.showResult)return res;if(g.status==='idle')return 'lobby';return g.status==='running'?'g2':null}
+  if(m.current==='g3'){const g=G3get();if(g.stage>=2)return 'wall';if(g.stage===1)return res;return g.status==='idle'?'lobby':'g3'}
   return 'lobby';
 }
 function bgmDuck(sync){
@@ -3302,6 +3362,50 @@ function renderAdminBgm(){
     row.querySelector('.bgmBpm').value=s.bpm||G2_SYNC_BPM;row.querySelector('.bgmOff').value=(s.off||0).toFixed(3);row.querySelector('.bgmLoop').value=s.loop||0;
     $('bgmDelay').value=c.delay||0;
   }
+}
+
+
+/* ===================================================================
+   頒獎畫面：和「分數戰況」分開，有自己的揭曉節奏（後台控制進度）
+   =================================================================== */
+const AW_HEAD=['🏆 頒獎典禮即將開始','第 3 名','第 2 名','🎉 冠軍！','🏆 最終名次'];
+function awStage(){return (SC&&SC.data&&SC.data.awStage)||0}
+function renderScreenAw(){
+  const rows=scoreRows(false),st=awStage();
+  setText($('awHead'),AW_HEAD[st]||AW_HEAD[0]);
+  const pods=[['awP2',rows[1],2],['awP1',rows[0],1],['awP3',rows[2],3]];
+  pods.forEach(([id,r,rank])=>{
+    const e=$(id);
+    e.classList.toggle('hide',!r);
+    if(!r)return;
+    setText(e.querySelector('.nm'),tName(r.t));
+    setText(e.querySelector('.sc'),r.total+' 分');
+    setText(e.querySelector('.blk'),['🥇','🥈','🥉'][rank-1]);
+    const shown=rank===3?st>=1:rank===2?st>=2:st>=3;
+    e.classList.toggle('show',shown);
+    e.classList.toggle('champ',rank===1&&st>=3);
+  });
+  $('awTable').classList.toggle('hide',st<4);
+  if(st>=4)setHTML($('awTable'),scoreTableHTML(rows,-1,true));
+  $('awPodium').classList.toggle('small',st>=4);
+  // 冠軍揭曉時灑彩帶（每次切到這一步灑一次）
+  const key=st>=3?'c'+((SC.data&&SC.data.awAt)||0):'';
+  if(key&&$('awConf')._k!==key){
+    $('awConf')._k=key;
+    $('awConf').innerHTML=Array.from({length:46},()=>'<span style="left:'+Math.random()*100+'vw;font-size:'+(18+Math.random()*26)+'px;animation-duration:'+(3+Math.random()*3)+'s;animation-delay:'+Math.random()*1.5+'s">'+['🎉','🎊','✨','🐑','🧧'][Math.floor(Math.random()*5)]+'</span>').join('');
+    setTimeout(()=>{if($('awConf')._k===key)$('awConf').innerHTML=''},9000);
+  }else if(!key&&$('awConf')._k){$('awConf')._k='';$('awConf').innerHTML=''}
+}
+function renderAwP(me){
+  const rows=scoreRows(false),st=awStage(),t=+me.table;
+  const idx=rows.findIndex(r=>r.t===t),r=rows[idx];
+  let h;
+  if(st===0)h='<p class="muted center-text">頒獎典禮即將開始，請看大螢幕！</p>';
+  else if(st<4){
+    const win=rows[st===1?2:st===2?1:0],lab=['','第 3 名','第 2 名','冠軍'][st];
+    h='<div class="g3big center-text">'+['','🥉','🥈','🏆'][st]+'</div><p class="center-text">'+lab+'：<b>'+(win?tName(win.t):'')+'</b>（'+(win?win.total:0)+' 分）</p>'+(win&&win.t===t?'<p class="center-text"><b>就是你們這一組！恭喜 🎉</b></p>':'');
+  }else h=scoreTableHTML(rows,t,false)+'<p class="center-text" style="margin-top:10px">你們是第 '+(idx+1)+' 名，總分 '+(r?r.total:0)+' 分</p>';
+  setHTML($('awBody'),h);
 }
 
 function roleSummary(t){const c=roleCounts(t);return '城'+c.lord+' 戰'+c.warrior+' 法'+c.mage+(c.none?' 未選'+c.none:'')}
