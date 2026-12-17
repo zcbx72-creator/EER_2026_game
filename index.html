@@ -512,6 +512,40 @@ input,select{border-radius:14px;background:rgba(255,255,255,.78);border-color:#d
 .screen .castle.hit .keep-art{filter:drop-shadow(0 0 13px rgba(220,65,55,.75))}
 .screen .castle.build .keep-art{filter:drop-shadow(0 0 13px rgba(50,157,117,.65))}
 .screen .castle.dead .keep-art{filter:grayscale(1) brightness(.58);opacity:.55}
+
+/* Accessibility / contrast refinement: keep all game logic and original audio untouched */
+:root{
+  --ink:#17243b;
+  --muted:#4b5870;
+  --line:#c9c5bb;
+  --ov-ink:#fffaf0;
+}
+body{color:#17243b}
+.muted,label,.link,.g2tabs,.g2fb,.g2note,.g2cnt,.g2rl,.g2lap,.phint,
+.g2row .who,.g2info,.g3sub,.g3bc .who,.pod .sc,.castle .cmem{
+  color:#46536b;
+}
+/* Public display uses a dark stage: secondary text must remain light, not translucent */
+.screen{color:#fffaf0}
+.screen .g2info{color:#f4f0e8;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.screen .g2phase,.screen .g3sh,.screen .g3sub{color:#fffaf0}
+.screen .castle .cmem{color:#48536a;font-weight:650}
+.screen .castle .ctn{color:#20304d}
+.screen .castle .num{color:#20304d}
+.screen .srank,.screen .srank *{color:#202b45}
+.screen .srank h2,.screen .srank h3{color:#1c2d4b}
+.screen .g2pk,.screen .g2pk *{color:#202b45}
+.screen .g2pk .g2info{color:#46536b}
+.screen .g3frame,.screen .g3frame *{color:#202b45}
+.screen .g3frame .g3boss,.screen .g3frame .g3seal{color:#a85b16}
+.ovsub{opacity:1;color:#f8f2e7}
+.rolepick span{opacity:1;color:#f4f0e8}
+.rolepick .rc{color:#ffd477}
+.btn:disabled,.bigbtn:disabled,.abtn.off,.rbtn.off,.bt.taken,.tg.dead{opacity:.58}
+input::placeholder,textarea::placeholder{color:#657087;opacity:1}
+input,select,textarea{color:#17243b}
+:focus-visible{outline:3px solid #e39a32!important;outline-offset:3px}
+
 </style>
 </head>
 <body>
