@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>互動小遊戲平台</title>
+<title>日系歡樂派對｜互動小遊戲平台</title>
 <style>
 :root{
   --bg:#f6efe0;--bg2:#efe3c8;--card:#fffaf0;--ink:#2b2118;--muted:#7a6a55;--line:#dccfb4;
@@ -401,6 +401,59 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti span{position:absolute;top:-8vh;animation-name:aw-fall;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes aw-fall{to{transform:translateY(115vh) rotate(540deg)}}
+
+/* ===== 2026 日系歡樂派對視覺升級（僅覆寫呈現層） ===== */
+:root{
+ --bg:#fff7f1;--bg2:#ffeadf;--card:#fffdf9;--ink:#493044;--muted:#987d91;--line:#f2cbd6;
+ --accent:#ef6b91;--accent2:#ffc857;--accent-ink:#fff;--good:#59b88b;--bad:#e85d75;
+ --brick:#ee8a77;--brick2:#c85c66;--mortar:#ffe1c9;--shadow:0 12px 30px rgba(195,104,132,.14);
+ --ov-bg:#fff0f4;--ov-ink:#56354f;--ov-card:#fff9f5;
+}
+body{background:radial-gradient(ellipse at 12% 4%,#ffe0e9 0,transparent 32%),radial-gradient(ellipse at 92% 12%,#fff0bd 0,transparent 28%),linear-gradient(145deg,#fff8f2,#fff0f4 58%,#f2f7ff);}
+body::after{content:"✿　✧　♫　✿　✧";position:fixed;right:18px;bottom:10px;z-index:0;pointer-events:none;color:#eaa4b9;opacity:.22;font-size:clamp(20px,3vw,38px);letter-spacing:.3em}
+.view{position:relative;z-index:1}
+.card,.tcard,.castle,.srank,.rank li,.g2row,.bt,.tg{border-radius:22px;border-color:#f3cbd7;box-shadow:0 8px 22px rgba(190,105,133,.12)}
+.card{background:rgba(255,253,249,.94);backdrop-filter:blur(8px)}
+.btn,.tabs button{border-radius:999px;transition:transform .16s,box-shadow .16s,filter .16s}
+.btn:hover,.tabs button:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 7px 16px rgba(206,105,139,.16)}
+.btn.primary,.tabs button.on{background:linear-gradient(135deg,#f27b9d,#ed6590);color:#fff;box-shadow:0 5px 0 #cf557b}
+.btn.good{background:linear-gradient(135deg,#69c99d,#43ad86);box-shadow:0 5px 0 #348e70}
+.btn.danger{background:linear-gradient(135deg,#f17b83,#e65d78);box-shadow:0 5px 0 #bf4b65}
+.login .logo{filter:drop-shadow(0 5px 0 rgba(239,107,145,.13));}
+.login h1{color:#d85f88;letter-spacing:.04em}
+.pill,.g2banner,.calbox{border:1px solid #f5d0dc;background:linear-gradient(120deg,#fff0f3,#fff8e8)}
+.abtn{border-radius:28px;box-shadow:0 8px 0 rgba(117,75,104,.18);}
+.abtn.atk{background:linear-gradient(145deg,#ff8a9d,#ed5c83)}.abtn.bld{background:linear-gradient(145deg,#79d5a8,#48b58a)}
+.tg.sel,.bt.mine{background:#fff0f5;border-color:#ed7b9f}
+.overlay{background:radial-gradient(circle at 50% 0,#fff4d5,#ffeaf0 54%,#eaf3ff);color:#583d56}
+.ovtitle{color:#d65c87;text-shadow:0 3px 0 rgba(255,255,255,.9)}
+.bigtime{color:#e56b91;text-shadow:0 5px 0 rgba(255,255,255,.9)}
+.bigbtn{background:linear-gradient(135deg,#ffd36d,#ffad72);color:#6b4050;box-shadow:0 9px 0 #df9861}
+.ovlist li{background:rgba(255,255,255,.78);color:#63485f;border:1px solid #f5d1dd}
+.screen{min-height:100vh;background:radial-gradient(circle at 50% -10%,#fff5d9,transparent 42%);}
+.shead{padding:12px 18px;border-radius:26px;background:rgba(255,255,255,.76);border:1px solid #f5d1dd;box-shadow:var(--shadow)}
+.stitle{color:#d85f88;text-shadow:0 3px 0 #fff;font-size:clamp(30px,4.5vw,60px)}
+.sinfo{color:#bd7a31}
+.tcard{background:linear-gradient(145deg,#fff,#fff2f5);border-width:2px;}
+.tcard .tn{color:#d85f88}
+.bubble{border-radius:999px;box-shadow:0 4px 12px rgba(194,111,141,.12)}
+.castle{background:linear-gradient(160deg,#fff,#fff1e8);border-width:2px}
+.wallbox{border-radius:14px 14px 6px 6px;background:linear-gradient(#dff4ff,#fff4dc 72%,#f7d9c5);overflow:hidden}
+.bricks{filter:saturate(.86);}
+.srank{background:linear-gradient(145deg,#fff,#fff4d9);border-color:#f0c36e}
+.g2pad{border-radius:28px;box-shadow:0 8px 0 rgba(92,67,103,.17),inset 0 2px 0 rgba(255,255,255,.4)}
+.g2pad.k0{background:linear-gradient(145deg,#85b8ff,#568ce9)}.g2pad.k1{background:linear-gradient(145deg,#ffdc78,#ffb94e)}.g2pad.k2{background:linear-gradient(145deg,#ff9fc8,#ed6ca8)}
+.g2row{background:linear-gradient(100deg,#fff,#fff3f6)}
+.g2row:first-child{border-color:#f1c66d}
+#awHead{color:#d85f88;text-shadow:0 3px #fff}
+#awPodium .pod{border-radius:26px;box-shadow:0 12px 28px rgba(205,119,145,.16)}
+#awConf span{filter:drop-shadow(0 3px 3px rgba(180,90,120,.18))}
+input,select{border-radius:16px;background:#fffdfb;border-color:#f0cbd6}
+input:focus,select:focus{outline:3px solid rgba(239,107,145,.2);border-color:#ef6b91}
+@media(max-width:640px){.view{padding:12px}.card{padding:15px}.screen{padding:12px}.shead{gap:8px}.stitle{font-size:clamp(26px,8vw,40px)}.actions{gap:9px}.abtn{min-height:128px}}
+@media(prefers-reduced-motion:no-preference){.card,.tcard,.castle,.srank{animation:partyFloatIn .45s both}.bubble{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}}
+@keyframes partyFloatIn{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
 </style>
 </head>
 <body>
@@ -678,7 +731,7 @@ table.sct.big th,table.sct.big td{padding:12px 14px}
     <div class="card"><h3>🎵 背景音樂</h3>
       <p class="muted" style="font-size:13px">背景音樂只在「公屏」播放，會自動循環並在切換時淡入淡出。檔案可直接上傳（單檔上限 8MB，建議 mp3）或貼上網址。公屏第一次需要點一下頁面（或「開啟聲音」）才會開始播放。</p>
       <div class="rowx" style="margin:10px 0"><label style="margin:0"><input type="checkbox" id="bgmOn"> 啟用背景音樂</label><label style="margin:0">總音量 <input type="range" id="bgmVol" min="0" max="100"></label><label style="margin:0">遊戲二示範（非對拍模式為示範＋演奏）時的音量 <input type="range" id="bgmDuck" min="0" max="100"></label><label style="margin:0">公屏聲音延遲 <input type="number" id="bgmDelay" min="0" max="500" style="width:80px"> ms</label></div>
-      <div id="bgmRows"></div><div id="bgmMsg" class="muted" style="margin-top:8px"></div>
+      <div class="card" style="margin:10px 0;background:linear-gradient(120deg,#fff0f5,#fff8df);border:1px solid #f2cbd6"><b>🎼 日系派對原創配樂</b><p class="muted" style="margin:6px 0;font-size:13px">未設定該場次音樂時，公屏會自動播放瀏覽器即時合成的免版稅旋律；設定或上傳自己的音樂後，會優先播放你的音樂。</p><label style="margin:0"><input id="partyMusicOn" type="checkbox" checked> 啟用原創派對配樂</label></div><div id="bgmRows"></div><div id="bgmMsg" class="muted" style="margin-top:8px"></div>
     </div>
   </div>
   <div class="tab" id="tab-sc">
@@ -1568,6 +1621,7 @@ function wire(){
   $('pAct').addEventListener('click',e=>{const a=e.target.closest('[data-alloc]');if(a){const p=a.dataset.alloc.split('|');allocRole(p[0],p[1])}});
   $('ovRoleBody').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(b&&!b.disabled)pickRole(b.dataset.role)});
   g3Wire();bgmWire();
+  document.addEventListener('pointerdown',e=>{const el=e.target.closest('button,.tg,.bt,[data-role],[data-alloc]');if(el){au.ensure();setTimeout(()=>partySfxFor(el),0)}},true);
   $('pTargets').addEventListener('click',e=>{const b=e.target.closest('.tg');if(b){S.target=+b.dataset.t;requestRender()}});
   $('tapBtn').addEventListener('pointerdown',e=>{e.preventDefault();tapPress()});
   $('supBtn').addEventListener('pointerdown',e=>{e.preventDefault();superPress()});
@@ -3164,7 +3218,45 @@ function bgmMakeSynced(sl,buf,anchorMs,delayMs){
   src.start(when,off);
   return {src,gain,when,startMs:anchorMs+k*barMs,anchorMs,loopBeats};
 }
+
+/* 原創 WebAudio 日系派對循環：不載入第三方音檔，僅公屏播放；有自訂 BGM 時自動讓位。 */
+const PARTY_MUSIC={slot:null,next:0,step:0,enabled:true};
+function partyMusicFrame(){
+  const screenOn=$('vScreen')&&$('vScreen').classList.contains('on');
+  const cfg=bgmCfg(),slot=screenOn?bgmWant():null;
+  if(!screenOn||!cfg.on||!PARTY_MUSIC.enabled||!au.running()||(slot&&cfg.slots[slot])){
+    PARTY_MUSIC.slot=null;return;
+  }
+  if(PARTY_MUSIC.slot!==slot){PARTY_MUSIC.slot=slot;PARTY_MUSIC.next=au.now()+.08;PARTY_MUSIC.step=0;}
+  const ctx=au.ctx,now=ctx.currentTime,tempo=slot==='g1'?116:slot==='g2'?124:slot==='awards'?108:slot==='wall'?92:slot==='g3'?104:112;
+  const beat=60/tempo,step=beat/2,scale=[0,2,4,7,9,12,9,7],bass=[0,-5,-3,-7];
+  const master=ctx.createGain();master.gain.value=.0001; // short per-note envelope below controls actual level
+  while(PARTY_MUSIC.next<now+1.2){
+    const i=PARTY_MUSIC.step++,t=PARTY_MUSIC.next;PARTY_MUSIC.next+=step;
+    const root=slot==='g1'?196:slot==='g2'?220:slot==='awards'?196:slot==='wall'?174:slot==='g3'?220:196;
+    const note=root*Math.pow(2,scale[i%8]/12),accent=i%4===0;
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+    osc.type=accent?'triangle':'sine';osc.frequency.setValueAtTime(note,t);
+    filter.type='lowpass';filter.frequency.value=accent?1700:1250;
+    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(accent?.042:.022,t+.018);gain.gain.exponentialRampToValueAtTime(.0001,t+step*.88);
+    osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+step);
+    if(i%2===0){const b=ctx.createOscillator(),bg=ctx.createGain();b.type='sine';b.frequency.setValueAtTime(root/2*Math.pow(2,bass[(i/2|0)%4]/12),t);bg.gain.setValueAtTime(.0001,t);bg.gain.exponentialRampToValueAtTime(.018,t+.025);bg.gain.exponentialRampToValueAtTime(.0001,t+beat*.72);b.connect(bg);bg.connect(ctx.destination);b.start(t);b.stop(t+beat*.75)}
+    if(accent&&slot!=='wall'){const ch=ctx.createOscillator(),cg=ctx.createGain();ch.type='sine';ch.frequency.setValueAtTime(note*2,t);cg.gain.setValueAtTime(.0001,t);cg.gain.exponentialRampToValueAtTime(.012,t+.01);cg.gain.exponentialRampToValueAtTime(.0001,t+.12);ch.connect(cg);cg.connect(ctx.destination);ch.start(t);ch.stop(t+.13)}
+  }
+}
+function partySfxFor(el){
+  if(!el||!au.running())return;
+  if(el.closest('#g2Pads'))return; // 鼓組接力已有精準節拍音色
+  if(el.closest('#pAct')){const a=el.closest('[data-r]');if(a)au.fx(a.dataset.r==='atk'?'slash':'heal');return}
+  if(el.closest('#pTargets')){au.fx('pop');return}
+  if(el.closest('#tapBtn,#supBtn,#g3Send,#g3BSend')){au.fx('pop');return}
+  if(el.closest('#lgBtn,[data-role],[data-alloc],.bt')){au.fx('chime');return}
+  if(el.closest('[data-do="awStage"],[data-do="toAwards"],[data-do="g1Settle"],[data-do="g2Settle"],[data-do="g3Stage"]')){au.fx('fanfare');return}
+  if(el.closest('.btn,.bigbtn,.tg'))au.fx('pop');
+}
+
 function bgmFrame(){
+  partyMusicFrame();
   const c=bgmCfg(),on=$('vScreen').classList.contains('on');
   const want=on&&c.on?bgmWant():null;
   const s0=want?c.slots[want]:null;
@@ -3263,6 +3355,7 @@ function bgmWire(){
     else if(t.id==='bgmVol')BGM.patch({vol:t.value/100});
     else if(t.id==='bgmDelay')BGM.patch({delay:Math.max(0,parseInt(t.value,10)||0)});
     else if(t.id==='bgmDuck')BGM.patch({duck:t.value/100});
+    else if(t.id==='partyMusicOn')PARTY_MUSIC.enabled=t.checked;
     else if(t.classList.contains('bgmsv')){const slot=t.closest('.bgmrow').dataset.slot,sl=bgmCfg().slots[slot];if(sl)BGM.patch({slots:{...bgmCfg().slots,[slot]:{...sl,vol:t.value/100}}})}
   });
 }
@@ -3314,6 +3407,7 @@ function renderAdminBgm0(){
     rows._built=true;
     rows.innerHTML=BGM_SLOTS.map(([k,n])=>'<div class="bgmrow" data-slot="'+k+'" style="padding:10px 0;border-top:1px solid var(--line)"><div class="rowx" style="justify-content:space-between"><b>'+n+'</b><span class="bgmst muted" style="font-size:13px"></span></div><div class="rowx" style="margin-top:6px"><input type="file" class="bgmfile" accept="audio/*"><input class="bgmurl" placeholder="或貼上音樂網址" style="flex:1;min-width:160px"><button class="btn sm" data-do="bgmUrl">使用網址</button></div><div class="rowx" style="margin-top:6px"><label style="margin:0;font-size:13px">這一首的音量</label><input type="range" class="bgmsv" min="0" max="100"><button class="btn sm" data-do="bgmTest">試聽</button><button class="btn sm danger" data-do="bgmClear">清除</button></div></div>').join('');
   }
+  if($('partyMusicOn'))$('partyMusicOn').checked=PARTY_MUSIC.enabled;
   if(!$('bgmOn')._i&&S.loaded.bgm){$('bgmOn')._i=1;$('bgmOn').checked=c.on;$('bgmVol').value=Math.round(c.vol*100);$('bgmDuck').value=Math.round(c.duck*100)}
   rows.querySelectorAll('.bgmrow').forEach(r=>{
     const s=c.slots[r.dataset.slot];
